@@ -1,6 +1,6 @@
 # Delivery plan and approval register
 
-Status — M1 implemented for private review. M2 and later milestones await approval. Each ends with a demo, test evidence, limitations and an updated roadmap. Keep incomplete features out of navigation.
+Status — M1 implemented for private review. Voice-first 2A and 2B approved. Subsequent milestones await approval. Each ends with a demo, test evidence, limitations and an updated roadmap. Keep incomplete features out of navigation.
 
 ## M1 review evidence
 
@@ -9,14 +9,22 @@ Status — M1 implemented for private review. M2 and later milestones await appr
 - Additional local smoke check with the supplied 97-page Syllabus.pdf in a touch-enabled 390px viewport restored page 3 offline at 125%, extracted the semester text and returned to PDF view. Phone and laptop sizes were emulated. No personal PDF or screenshot is committed.
 - P2–P3 verified in Chromium. P1 installation, physical-device checks, screen reader checks, Safari, Firefox and remote CI remain unverified. The preview host accepts the configured hostname locally. The cloud outbound proxy denied the external preview request, so owner-side access needs confirmation.
 - Retain original files. This stage has no recovery or cross-device sync. A browser profile, origin or storage change can lose access. Limits are 20 MiB and 300 pages per PDF, 200,000 characters and 5,000 paragraphs per pasted text, and 100 MiB per library. Password-protected PDFs require a readable copy. Scans may have no text layer.
-- Next decision after the demo is whether to start M2, personal notes and backup recovery.
+- The revised voice plan takes priority over the original typed-notes sequence.
+
+## 2A · voice notebook
+
+Implemented Notes, reader-linked recording, language preferences, optional live captions, pause and resume, automatic audio draft on stop, playback, search, audio download, editing and deletion. Original audio stays in IndexedDB. Close the recording screen to stop and retain a draft. Keep the tab open until saving completes. A forced browser shutdown during capture can lose the active recording. Maximum five minutes per recording. Live captions are opt-in on Notes and may involve browser-provider processing. Device and provider language support varies.
+
+Local checks passed for strict build, lint, four storage tests and four M1 Chromium tests. Two microphone tests passed after fixing local media playback permissions, including simulated permission denial and an offline synthetic microphone recording with pause, playback, reload and source navigation. Live provider recognition and physical device microphones still require device checks.
 
 ## Implementation sequence
 
 | Milestone | Scope and likely paths | Exit evidence |
 |---|---|---|
 | M1 · Read and resume | web/src/app, ui, storage, features/library, workers, public, tests and .github/workflows. Build a static PWA with a working Today and Library, subject management, text and PDF reading, saved position and offline shell. | P1–P3 with synthetic files, offline relaunch, accessible controls, storage failure and build checks. Use disposable data until recovery is tested. |
-| M2 · Notes and recovery | features/notes, backup, storage migrations and Settings | P4 and P8. Save and find linked notes, recover from a failed write, verify export, restore and erase before personal use. |
+| 2A · Voice notebook | Notes, reader and local stores | P4 adapted for spoken input. See evidence above. |
+| 2B · English study notes | Local speech recognition, translation and review | Preserve audio and check drafts against their source. |
+| Recovery | Original P8 full-library export, restore and erase | Pending separate scope following the voice-first revision. |
 | M3 · Cards and review | features/review, note actions, Today, storage and backup format | P5–P6. Validate FSRS fixtures, interrupted sessions, stale tabs and backward-compatible restore. |
 | M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
 

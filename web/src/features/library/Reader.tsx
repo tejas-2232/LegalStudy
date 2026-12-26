@@ -11,8 +11,10 @@ import {
   message,
   remember,
   type Material,
+  type Subject,
 } from "../../storage/library";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { RecordButton } from "../notes/Notes";
 import { guides } from "./guides";
 
 function PdfPage({
@@ -103,8 +105,10 @@ export function Reader({
   initial,
   back,
   defaultSize,
+  subjects,
 }: {
   defaultSize: number;
+  subjects: Subject[];
   item: Material | (typeof guides)[number];
   initial: number;
   back: string;
@@ -189,7 +193,8 @@ export function Reader({
   return (
     <section className="reader">
       <a className="link" href={back}>
-        <ArrowLeft size={20} /> Back to {back === "#/" ? "Today" : "Library"}
+        <ArrowLeft size={20} /> Back to{" "}
+        {back === "#/" ? "Today" : back === "#/notes" ? "Notes" : "Library"}
       </a>
       <h1>{item.title}</h1>
       {error ? (
@@ -245,6 +250,11 @@ export function Reader({
                 <Plus />
               </button>
             </div>
+            <RecordButton
+              subjects={subjects}
+              source={{ id, title: item.title, at, unit }}
+              subjectId={guide ? "" : item.subjectId}
+            />
           </div>
           <small role="status">{saved}</small>
           {doc ? (

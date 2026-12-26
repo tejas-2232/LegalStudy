@@ -17,7 +17,14 @@ export function Dialog({
     return () => element.close();
   }, []);
   return (
-    <dialog aria-labelledby="dialog-title" ref={ref} onCancel={close}>
+    <dialog
+      aria-labelledby="dialog-title"
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
       <div className="between">
         <h2 id="dialog-title">{title}</h2>
         <button className="icon" aria-label="Close" onClick={close}>

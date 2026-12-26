@@ -304,7 +304,7 @@ function EditMaterial({
       >
         <p>{item.title}</p>
         {deleting ? (
-          <p>This permanently deletes this copy and its reading position.</p>
+          <p>This deletes this copy and its reading position. Voice notes stay in Notes and lose their link to this material.</p>
         ) : (
           <label>
             Subject

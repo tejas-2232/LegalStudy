@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { registerSW } from "virtual:pwa-register";
 import {
+  Mic,
   Scale,
   House,
   LibraryBig,
@@ -24,6 +25,7 @@ import {
   LibraryView,
   Subjects,
 } from "./features/library/Library";
+import { Notes } from "./features/notes/Notes";
 import { Reader } from "./features/library/Reader";
 import { Dialog } from "./ui/Dialog";
 import "@fontsource-variable/source-sans-3";
@@ -33,6 +35,7 @@ import "./style.css";
 const links = [
   { path: "/", label: "Today", icon: House },
   { path: "/library", label: "Library", icon: LibraryBig },
+  { path: "/notes", label: "Notes", icon: Mic },
   { path: "/subjects", label: "Subjects", icon: Folders },
 ];
 
@@ -142,7 +145,11 @@ function App() {
   useEffect(() => {
     function change(event: HashChangeEvent) {
       const previous = new URL(event.oldURL).hash;
-      setBack(previous.startsWith("#/library") ? previous : "#/");
+      setBack(
+        previous.startsWith("#/library") || previous === "#/notes"
+          ? previous
+          : "#/",
+      );
       setRoute(location.hash.slice(1) || "/");
       setModal("");
       window.scrollTo(0, 0);
@@ -159,7 +166,7 @@ function App() {
     } else setOffline("Offline unavailable");
     return () => window.removeEventListener("hashchange", change);
   }, []);
-  const [, section, id] = route.split("/");
+  const [, section, id, anchor] = route.split("/");
   const data = typeof result === "object" ? result : undefined;
   const filter =
     id === "none" ? "" : data?.subjects.some((s) => s.id === id) ? id : "all";
@@ -228,9 +235,14 @@ function App() {
           item ? (
             <Reader
               defaultSize={size}
-              key={item.id}
+              key={route}
+              subjects={data.subjects}
               item={item}
-              initial={data.positions.find((p) => p.id === id)?.at || 1}
+              initial={
+                Number.isSafeInteger(Number(anchor)) && Number(anchor) > 0
+                  ? Number(anchor)
+                  : data.positions.find((p) => p.id === id)?.at || 1
+              }
               back={back}
             />
           ) : (
@@ -238,6 +250,8 @@ function App() {
               Material unavailable. <a href="#/library">Return to library</a>
             </p>
           )
+        ) : section === "notes" ? (
+          <Notes data={data} />
         ) : section === "subjects" ? (
           <Subjects data={data} />
         ) : section === "library" ? (
