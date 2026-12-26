@@ -1,0 +1,46 @@
+# Delivery plan and approval register
+
+Status — M1 implemented for private review. M2 and later milestones await approval. Each ends with a demo, test evidence, limitations and an updated roadmap. Keep incomplete features out of navigation.
+
+## M1 review evidence
+
+- The static web app in web/ includes Today, Library, Subjects, reading preferences, local import and automatic page or paragraph resume. Three optional study technique guides exercise the reader. Course tables and personal files stay outside the build.
+- Local production build, strict TypeScript and lint passed on Node 24. Three Vitest storage tests and four Playwright Chromium tests passed. Checks include duplicate imports, removal, invalid input, simulated quota failure, Marathi text, title search, keyboard navigation, axe scans, 320px reflow and restoration of page 7 of a generated ten-page PDF offline.
+- Additional local smoke check with the supplied 97-page Syllabus.pdf in a touch-enabled 390px viewport restored page 3 offline at 125%, extracted the semester text and returned to PDF view. Phone and laptop sizes were emulated. No personal PDF or screenshot is committed.
+- P2–P3 verified in Chromium. P1 installation, physical-device checks, screen reader checks, Safari, Firefox and remote CI remain unverified. The preview host accepts the configured hostname locally. The cloud outbound proxy denied the external preview request, so owner-side access needs confirmation.
+- Retain original files. This stage has no recovery or cross-device sync. A browser profile, origin or storage change can lose access. Limits are 20 MiB and 300 pages per PDF, 200,000 characters and 5,000 paragraphs per pasted text, and 100 MiB per library. Password-protected PDFs require a readable copy. Scans may have no text layer.
+- Next decision after the demo is whether to start M2, personal notes and backup recovery.
+
+## Implementation sequence
+
+| Milestone | Scope and likely paths | Exit evidence |
+|---|---|---|
+| M1 · Read and resume | web/src/app, ui, storage, features/library, workers, public, tests and .github/workflows. Build a static PWA with a working Today and Library, subject management, text and PDF reading, saved position and offline shell. | P1–P3 with synthetic files, offline relaunch, accessible controls, storage failure and build checks. Use disposable data until recovery is tested. |
+| M2 · Notes and recovery | features/notes, backup, storage migrations and Settings | P4 and P8. Save and find linked notes, recover from a failed write, verify export, restore and erase before personal use. |
+| M3 · Cards and review | features/review, note actions, Today, storage and backup format | P5–P6. Validate FSRS fixtures, interrupted sessions, stale tabs and backward-compatible restore. |
+| M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
+
+After MVP, decide separately on verified syllabus packs, authenticated backup and sync, grounded retrieval, then evaluated adaptive assistance. Each requires a fresh scope and approval.
+
+## MVP acceptance checklist
+
+- [ ] P1. A fresh phone and laptop browser open directly to a usable Today screen. First import explains local storage. Installation works on a supporting browser. A second profile sees no personal data.
+- [x] P2–P3. Create a custom subject, import a 10-page PDF and Unicode text, search by title, resume page 7 and a saved paragraph after offline restart. Reject a corrupt file without losing work.
+- [ ] P4. Write, edit and find a note offline. Follow its source and return. Delete its source with confirmation and retain readable notes. A failed save leaves the draft available.
+- [ ] P5–P6. Create cards from a note and independently. Reveal before grading. Under a fixed clock each grade matches expected FSRS state. Double submission creates one review. Reload preserves due dates. Archived cards stay out of the queue.
+- [ ] P7. For two cards graded three times today and a third graded eight days ago, show three reviews today and two distinct cards this week using a rolling seven-day window. Verify grade counts, subject filters and midnight rollover.
+- [ ] P8. With connectivity disabled, reopen and complete the study loop. Restore an exported archive in an empty profile and compare document bytes, anchors, notes, schedules and totals. Reject corrupt archives and occupied destinations without mutation.
+- [ ] All core tasks work with keyboard, large text and a screen reader. No unresolved critical accessibility or data-loss defects. In the pilot, the learner resumes within two actions, completes a short review without help and explains how to protect a backup. Record observed results.
+- [ ] CI passes on a clean checkout. Verify private content stays off the network and cached assets survive an offline launch. Measure on the target phone, aiming for a warm Today screen within two seconds and visible grade feedback within 300 ms.
+
+## Decisions for the owner
+
+**For M1** — Approve React DOM and IndexedDB for the browser, local PDF and pasted text, English labels, a single private browser profile and no login. Confirm the primary phone, browser and typical PDF size when available. Large scans may need OCR or smaller files. Validate these before fixing import limits.
+
+**Before personal use** — Approve readable manual backups and empty-workspace restore. Decide whether encrypted backups are necessary. Browser eviction, changing website domains and shared profiles can expose or strand records. Confirm a backup routine and stable hosting address. If seamless phone and laptop continuity is essential, revisit identity and conflict handling before relying on two copies.
+
+**Before distributing legal material** — Use the [KBCNMU 2024–25 map](nmu-llb.md) based on the supplied Syllabus.pdf for planning. Confirm college, teaching mode, recognition, admission year, semester, official papers, exam language, prescribed editions, permitted sources and reviewer. Approve rights for any bundled notes. See [study worksheet](study.md). Syllabus drift and amended laws require a date-specific review.
+
+**Before remote features** — Approve hosting provider, region, cost cap and deployment permissions, including any free public hosting. Separately decide identity method, recovery, sync scope, deletion policy and conflict rules. Approve AI provider, billing, permitted inputs, retention, evaluation thresholds and source licenses before an AI pilot. No expenditure is authorized.
+
+**Engineering risks** — Browser installation and storage differ across platforms. Keep tab use functional and test restoration on real devices. PDF text order can be inaccurate. Keep the original page accessible. Scheduler upgrades can shift dates. Version fixtures and migrate explicitly. A new service worker can encounter old data. Test upgrades with two open tabs.

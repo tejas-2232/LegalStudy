@@ -1,0 +1,308 @@
+import { createRoot } from "react-dom/client";
+import { useEffect, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { registerSW } from "virtual:pwa-register";
+import {
+  Scale,
+  House,
+  LibraryBig,
+  Folders,
+  Settings,
+  CloudCheck,
+  CloudOff,
+  CalendarDays,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  LockKeyhole,
+} from "lucide-react";
+import { loadLibrary, message, type Library } from "./storage/library";
+import { guides } from "./features/library/guides";
+import {
+  AddButton,
+  AddMaterial,
+  LibraryView,
+  Subjects,
+} from "./features/library/Library";
+import { Reader } from "./features/library/Reader";
+import { Dialog } from "./ui/Dialog";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/source-serif-4";
+import "./style.css";
+
+const links = [
+  { path: "/", label: "Today", icon: House },
+  { path: "/library", label: "Library", icon: LibraryBig },
+  { path: "/subjects", label: "Subjects", icon: Folders },
+];
+
+function Today({ data, open }: { data: Library; open: () => void }) {
+  const now = new Date();
+  const hour = now.getHours();
+  const last = data.positions[0];
+  const recent = [...data.materials, ...guides].find(
+    (item) => item.id === last?.id,
+  );
+  const page = recent && "kind" in recent && recent.kind === "PDF";
+  return (
+    <>
+      <section className="hero">
+        <div className="date">
+          <CalendarDays size={19} />
+          {now.toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </div>
+        <h1>
+          Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}
+        </h1>
+        <p>
+          {recent
+            ? "Pick up where you left off."
+            : "Add a PDF or paste text to start your study library."}
+        </p>
+        <div className="actions">
+          <AddButton open={open} />
+          <a className="secondary" href="#/library">
+            <LibraryBig size={21} />
+            Open library
+          </a>
+        </div>
+      </section>
+      {recent && (
+        <section className="resume">
+          <h2>Continue reading</h2>
+          <a className="entry" href={"#/read/" + recent.id}>
+            <BookOpen />
+            <span>
+              {recent.title}
+              <small>
+                {page ? "Page" : "Paragraph"} {last.at} of{" "}
+                {"steps" in recent ? recent.steps.length : recent.count}
+              </small>
+            </span>
+            <ChevronRight />
+          </a>
+        </section>
+      )}
+      <section className="guides">
+        <h2>Study guides</h2>
+        <div className="cards">
+          {guides.map((g, index) => (
+            <a key={g.id} href={"#/read/" + g.id} className="card">
+              <div className={"illustration art" + index} />
+              <div className="cardBody">
+                <h3>{g.title}</h3>
+                <p>{g.description}</p>
+                <span>
+                  Read guide <ArrowRight size={19} />
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+      <p className="privacy">
+        <LockKeyhole size={17} />
+        Your materials stay in this browser on this device.
+      </p>
+    </>
+  );
+}
+
+function App() {
+  const [route, setRoute] = useState(location.hash.slice(1) || "/");
+  const [back, setBack] = useState("#/");
+  const [query, setQuery] = useState("");
+  const [size, setSize] = useState(() => {
+    try {
+      return (
+        [100, 125, 150].find(
+          (value) => String(value) === localStorage.getItem("readingSize"),
+        ) ?? 100
+      );
+    } catch {
+      return 100;
+    }
+  });
+  const [sizeError, setSizeError] = useState(false);
+  const [modal, setModal] = useState("");
+  const [offline, setOffline] = useState("Preparing offline access");
+  const [update, setUpdate] = useState<() => void>();
+  const result = useLiveQuery(async () => {
+    try {
+      return await loadLibrary();
+    } catch (e) {
+      return message(e);
+    }
+  }, []);
+  useEffect(() => {
+    function change(event: HashChangeEvent) {
+      const previous = new URL(event.oldURL).hash;
+      setBack(previous.startsWith("#/library") ? previous : "#/");
+      setRoute(location.hash.slice(1) || "/");
+      setModal("");
+      window.scrollTo(0, 0);
+      document.querySelector("main")?.focus();
+    }
+    window.addEventListener("hashchange", change);
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      const apply = registerSW({
+        onOfflineReady: () => setOffline("Offline ready"),
+        onNeedRefresh: () => setUpdate(() => () => void apply(true)),
+        onRegisterError: () => setOffline("Offline unavailable"),
+      });
+      navigator.serviceWorker.ready.then(() => setOffline("Offline ready"));
+    } else setOffline("Offline unavailable");
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const [, section, id] = route.split("/");
+  const data = typeof result === "object" ? result : undefined;
+  const filter =
+    id === "none" ? "" : data?.subjects.some((s) => s.id === id) ? id : "all";
+  const item = data && [...data.materials, ...guides].find((m) => m.id === id);
+  const open = () => setModal("add");
+  const close = () => setModal("");
+  return (
+    <>
+      <a
+        href="#main"
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <header>
+        <div className="shell bar">
+          <a className="brand" href="#/">
+            <Scale size={36} strokeWidth={1.8} />
+            LegalStudy
+          </a>
+          <nav aria-label="Main">
+            {links.map(({ path, label, icon: Icon }) => (
+              <a
+                href={"#" + path}
+                key={path}
+                aria-current={"/" + section === path ? "page" : undefined}
+                onClick={() => setQuery("")}
+              >
+                <Icon size={21} />
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="utilities">
+            <span className="offline" role="status">
+              {offline === "Offline ready" ? (
+                <CloudCheck size={21} />
+              ) : (
+                <CloudOff size={21} />
+              )}
+              {offline}
+            </span>
+            <button
+              aria-label="Settings"
+              className="icon"
+              onClick={() => setModal("settings")}
+            >
+              <Settings />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="shell">
+        {update && (
+          <button onClick={update}>Update available — reload app</button>
+        )}
+        {!data ? (
+          <p role="status">
+            {typeof result === "string" ? result : "Opening library…"}
+          </p>
+        ) : section === "read" ? (
+          item ? (
+            <Reader
+              defaultSize={size}
+              key={item.id}
+              item={item}
+              initial={data.positions.find((p) => p.id === id)?.at || 1}
+              back={back}
+            />
+          ) : (
+            <p>
+              Material unavailable. <a href="#/library">Return to library</a>
+            </p>
+          )
+        ) : section === "subjects" ? (
+          <Subjects data={data} />
+        ) : section === "library" ? (
+          <LibraryView
+            data={data}
+            filter={filter}
+            open={open}
+            query={query}
+            setQuery={setQuery}
+          />
+        ) : (
+          <Today data={data} open={open} />
+        )}
+      </main>
+      {modal === "add" && data && (
+        <AddMaterial
+          subjects={data.subjects}
+          initial={filter === "all" ? "" : filter}
+          close={close}
+        />
+      )}
+      {modal === "settings" && (
+        <Dialog title="Settings" close={close}>
+          <label className="size">
+            Default reading size
+            <select
+              value={size}
+              onChange={(e) => {
+                setSize(Number(e.target.value));
+                try {
+                  localStorage.setItem("readingSize", e.target.value);
+                  setSizeError(false);
+                } catch {
+                  setSizeError(true);
+                }
+              }}
+            >
+              <option value="100">Standard (100%)</option>
+              <option value="125">Large (125%)</option>
+              <option value="150">Extra large (150%)</option>
+            </select>
+          </label>
+          {sizeError && (
+            <p role="alert">This size will only last for this visit.</p>
+          )}
+          <h3>Offline reading</h3>
+          <p>
+            {offline}.{" "}
+            {offline === "Offline ready"
+              ? "You can reopen the app without internet."
+              : "Connect to the internet and reload to prepare the app."}
+          </p>
+          <h3>On this device</h3>
+          <p>
+            Materials and reading positions stay in this browser profile. Keep
+            original files safe. Other devices have separate libraries.
+          </p>
+          <h3>Install LegalStudy</h3>
+          <p>
+            In your browser menu, choose Install app or Add to Home Screen if
+            available. On iPhone, use the Share menu in Safari.
+          </p>
+        </Dialog>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
