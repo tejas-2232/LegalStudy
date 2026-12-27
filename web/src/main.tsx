@@ -1,3 +1,4 @@
+import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -275,6 +276,7 @@ function App() {
       )}
       {modal === "settings" && (
         <Dialog title="Settings" close={close}>
+          <Backup />
           <label className="size">
             Default reading size
             <select
