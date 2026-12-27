@@ -11,6 +11,11 @@ test("all five papers have three complete cards with unique IDs", () => {
   for (const subject of subjects) {
     expect(cards.filter((card) => card.subject === subject)).toHaveLength(3);
   }
+  for (const card of cards) {
+    expect(card.choices).toHaveLength(4);
+    expect(new Set(card.choices.map((choice) => choice.text)).size).toBe(4);
+    expect(card.choices.filter((choice) => choice.correct)).toHaveLength(1);
+  }
   expect(
     cards.every((card) => card.question && card.answer && card.citation),
   ).toBe(true);

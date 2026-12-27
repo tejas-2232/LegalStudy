@@ -34,7 +34,7 @@ Local production build, lint, nine unit tests and nine Chromium tests passed. Te
 
 ## M3 · Semester I flashcards
 
-Flashcards presents the 15 curated questions from [the Semester I bank](semester-1-question-bank.md), with subject names, answer reveal, legal citations, four recall ratings and a due count. Review events are stored locally and replayed with the pinned FSRS scheduler to derive due dates. Full and incremental backups carry these events. Authoring cards from personal notes and passages remains a separate slice. Local lint, production build, ten unit tests and ten Chromium journeys passed. The browser test covers opening the deck offline, filtering by subject, revealing the citation, grading and reloading. The storage test covers restoring review history without duplication.
+Flashcards presents the 15 curated questions from [the Semester I bank](semester-1-question-bank.md), with subject names, four answer choices per question, answer feedback, legal citations, four recall ratings and a due count. Choose one answer and select **Check answer** to see whether it was correct and read the explanation before rating recall. Review events are stored locally and replayed with the pinned FSRS scheduler to derive due dates. Full and incremental backups carry these events. Authoring cards from personal notes and passages remains a separate slice. Local lint, production build, ten unit tests and ten Chromium journeys passed. The browser test covers opening the deck offline, filtering by subject, checking correct and incorrect answers, viewing the citation, grading and reloading. The storage test covers restoring review history without duplication.
 
 ## Implementation sequence
 
