@@ -26,6 +26,10 @@ Implemented in web/src/features/notes, web/src/storage/notes.ts, web/vite.config
 - Physical microphones, real browser caption providers and Translator language support, local read-aloud voices, Safari, Firefox, assistive technology, hosted Netlify behaviour and remote CI remain unverified. Before personal use, try short clips with the learner on the intended devices and follow the [speech pilot](assurance.md#speech-pilot). Retain recordings independently. There is no automatic transfer between devices.
 - Next proposed milestone is local recovery. Confirm backup privacy requirements and a stable site address first. No Supabase or application login is needed for these milestones.
 
+## Google sign-in review evidence
+
+Production build, lint, seven unit tests and eight existing Chromium journeys passed. A separate Chromium smoke test with mocked Supabase endpoints exercised the Google PKCE callback, explicit linking, sign-out, second-account lockout and owner unlock. A configured build limits auth connections to the supplied Supabase project origin. Live Google OAuth still needs owner configuration and a real-account check.
+
 ## Implementation sequence
 
 | Milestone | Scope and likely paths | Exit evidence |
@@ -33,6 +37,7 @@ Implemented in web/src/features/notes, web/src/storage/notes.ts, web/vite.config
 | M1 · Read and resume | web/src/app, ui, storage, features/library, workers, public, tests and .github/workflows. Build a static PWA with a working Today and Library, subject management, text and PDF reading, saved position and offline shell. | P1–P3 with synthetic files, offline relaunch, accessible controls, storage failure and build checks. Use disposable data until recovery is tested. |
 | 2A · Voice notebook | Notes, reader and local stores | P4 adapted for spoken input. See evidence above. |
 | 2B · English study notes | Local speech recognition, translation and review | Preserve audio and check drafts against their source. |
+| Google sign-in | Optional Supabase Auth and explicit local library linking | Verify callback, owner access and sign-out with a configured project. [Setup](google-sign-in.md). |
 | Recovery | Original P8 full-library export, restore and erase | Pending separate scope following the voice-first revision. |
 | M3 · Cards and review | features/review, note actions, Today, storage and backup format | P5–P6. Validate FSRS fixtures, interrupted sessions, stale tabs and backward-compatible restore. |
 | M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
