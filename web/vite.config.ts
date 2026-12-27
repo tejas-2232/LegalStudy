@@ -1,9 +1,23 @@
-import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { cpSync } from "node:fs";
 
-export default defineConfig({
+import { supabaseOrigin } from "./src/features/account/settings.ts";
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd());
+  const origin = supabaseOrigin(env.VITE_SUPABASE_URL);
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (
+    (env.VITE_SUPABASE_URL || key) &&
+    (!origin || !key?.startsWith("sb_publishable_"))
+  ) {
+    throw new Error(
+      "Set an HTTPS Supabase project URL and an sb_publishable_ key, or leave both unset.",
+    );
+  }
+  return {
   worker: { format: "es" },
   server: {
     fs: {
@@ -15,6 +29,15 @@ export default defineConfig({
   },
   plugins: [
     react(),
+      {
+        name: "account-csp",
+        transformIndexHtml(html) {
+          return html.replace(
+            "object-src 'none'",
+            `connect-src 'self'${origin ? " " + origin : ""}; object-src 'none'`,
+          );
+        },
+      },
     {
       name: "distribution-licenses",
       writeBundle() {
@@ -107,4 +130,5 @@ export default defineConfig({
       "Referrer-Policy": "no-referrer",
     },
   },
+};
 });

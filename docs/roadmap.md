@@ -42,6 +42,10 @@ Choose **Make flashcard** in the reader or **Make flashcard from saved note** on
 
 Lint, the production build, eleven unit tests and thirteen Chromium tests passed. The personal-card browser journey exercised real recording capture and decoding with synthetic audio and mocked model output. It created both card types without typing their fields, resumed a draft, reviewed a card offline, and restored the cards and their links to the exact PDF page and voice note in a fresh browser. Physical-device dictation accuracy remains unverified.
 
+## Google sign-in
+
+Optional Supabase Auth uses Google OAuth with PKCE. Linking an existing local library requires explicit confirmation. A linked library is accessible through the app when the same account signs in. The setup guide records the provider and Netlify settings. [Google sign-in setup](google-sign-in.md).
+
 ## Implementation sequence
 
 | Milestone | Scope and likely paths | Exit evidence |

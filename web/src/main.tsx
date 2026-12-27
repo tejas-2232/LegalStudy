@@ -1,7 +1,8 @@
+import { AccountGate } from "./features/account/Account";
 import Flashcards from "./features/flashcards/Flashcards";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { registerSW } from "virtual:pwa-register";
 import {
@@ -120,7 +121,7 @@ function Today({ data, open }: { data: Library; open: () => void }) {
   );
 }
 
-function App() {
+function App({ account }: { account: ReactNode }) {
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
   const [back, setBack] = useState("#/");
   const [query, setQuery] = useState("");
@@ -291,6 +292,7 @@ function App() {
       )}
       {modal === "settings" && (
         <Dialog title="Settings" close={close}>
+          {account}
           <Backup />
           <label className="size">
             Default reading size
@@ -336,4 +338,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <AccountGate>{(account) => <App account={account} />}</AccountGate>,
+);

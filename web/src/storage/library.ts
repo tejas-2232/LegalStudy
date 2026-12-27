@@ -22,6 +22,7 @@ export interface Position {
 }
 type Body = { id: string; content: Blob | string[] };
 export const db = new Dexie("LegalStudy") as Dexie & {
+  ownership: EntityTable<{ id: "library"; account: string }, "id">;
   personalCards: EntityTable<import("./personalCards").PersonalCard, "id">;
   cardDrafts: EntityTable<{ id: string; fields: string[] }, "id">;
   reviews: EntityTable<import("./reviews").Review, "id">;
@@ -47,6 +48,17 @@ db.version(2).stores({
 db.version(4).stores({ reviews: "id,cardId" });
 
 db.version(5).stores({ personalCards: "id", cardDrafts: "id" });
+
+db.version(6).stores({ ownership: "id" });
+
+export async function linkLocalLibrary(account: string) {
+  await db.transaction("rw", db.ownership, async () => {
+    const current = await db.ownership.get("library");
+    if (current?.account === account) return;
+    if (current) throw new LibraryError("This library is already linked.");
+    await db.ownership.add({ id: "library", account });
+  });
+}
 
 export class LibraryError extends Error {}
 export function message(err: unknown) {
