@@ -1,6 +1,10 @@
 # Study experience
 
-## Navigation
+## Current navigation through 2B
+
+Today, Library, Notes and Subjects use a bottom bar on phones and a top bar on wider screens. Settings opens from the header. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
+
+## Planned navigation
 
 Four persistent destinations in a bottom bar on phones and a labelled side rail on wide screens. Settings is reachable from the header. Keep the same names and order across sizes. Browser Back restores the previous filter, scroll position and focus. Use client-side hash routes with opaque IDs so static hosting supports reloads.
 

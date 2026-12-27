@@ -21,7 +21,9 @@ export interface Position {
   opened: number;
 }
 type Body = { id: string; content: Blob | string[] };
-const db = new Dexie("LegalStudy") as Dexie & {
+export const db = new Dexie("LegalStudy") as Dexie & {
+  notes: EntityTable<import("./notes").Note, "id">;
+  recordings: EntityTable<import("./notes").Recording, "id">;
   subjects: EntityTable<Subject, "id">;
   materials: EntityTable<Material, "id">;
   bodies: EntityTable<Body, "id">;
@@ -32,6 +34,11 @@ db.version(1).stores({
   materials: "id,&hash,subjectId",
   bodies: "id",
   positions: "id,opened",
+});
+
+db.version(2).stores({
+  notes: "id,created,subjectId,source.id",
+  recordings: "id",
 });
 
 export class LibraryError extends Error {}
@@ -75,7 +82,14 @@ export async function saveSubject(
   return id;
 }
 export async function removeSubject(id: string) {
-  await db.transaction("rw", db.subjects, db.materials, async () => {
+  await db.transaction("rw", db.subjects, db.materials, db.notes, async () => {
+    await db.notes
+      .where("subjectId")
+      .equals(id)
+      .modify((note) => {
+        note.subjectId = "";
+        note.revision++;
+      });
     await db.materials.where("subjectId").equals(id).modify({ subjectId: "" });
     await db.subjects.delete(id);
   });
@@ -166,7 +180,15 @@ export async function removeMaterial(id: string) {
     db.materials,
     db.bodies,
     db.positions,
+    db.notes,
     async () => {
+      await db.notes
+        .where("source.id")
+        .equals(id)
+        .modify((note) => {
+          delete note.source;
+          note.revision++;
+        });
       await db.materials.delete(id);
       await db.bodies.delete(id);
       await db.positions.delete(id);

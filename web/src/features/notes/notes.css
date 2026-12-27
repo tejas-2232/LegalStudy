@@ -1,0 +1,173 @@
+.capture {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 20px;
+  background: #eef4ef;
+  border: 1px solid #d5e1d7;
+  padding: 26px;
+  border-radius: 18px;
+  margin-bottom: 32px;
+}
+.capture h2 {
+  margin-bottom: 6px;
+}
+.voiceOptions {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  border-top: 1px solid #cddbd3;
+  padding-top: 12px;
+}
+.voiceOptions div {
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.voiceOptions label {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+}
+.voiceOptions input {
+  width: 22px;
+  min-height: 22px;
+  accent-color: var(--green);
+}
+.notebook .controls {
+  margin-top: 18px;
+}
+.recording {
+  width: 100%;
+  text-align: left;
+}
+.voice {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.voice audio,
+.voice input,
+.voice select,
+.voice textarea {
+  width: 100%;
+}
+.voice label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.voice label > * {
+  font-weight: 400;
+}
+.voice a {
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.voice .between,
+.voice .row {
+  flex-wrap: wrap;
+}
+.voice p {
+  margin: 0;
+}
+.voice .row button {
+  flex: 1;
+}
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #982929;
+  font-size: 2.4rem;
+}
+@media (max-width: 950px) {
+  .offline {
+    max-width: 23px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    gap: 0;
+  }
+  nav a {
+    padding: 6px 1px;
+  }
+}
+@media (max-width: 600px) {
+  .capture {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .voiceOptions label {
+    min-width: 0;
+  }
+  .voiceOptions select {
+    width: 100%;
+  }
+  .reader .toolbar {
+    gap: 8px;
+  }
+  .reader .toolbar .primary {
+    font-size: 0.94rem;
+    padding: 8px;
+  }
+}
+.translate {
+  display: grid;
+  gap: 10px;
+  background: #eef4ef;
+  padding: 16px;
+  border-radius: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.translate p {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.translate ul {
+  padding-left: 22px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sourceCheck {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.excerpt {
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.noteActions {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 26px white;
+  background: white;
+  border-top: 1px solid var(--edge);
+  padding-block: 10px;
+}
+.noteActions .primary {
+  flex: 1;
+}
+.voice :is(input, textarea, select, button, a) {
+  scroll-margin-bottom: 90px;
+}
+@media (max-height: 480px) {
+  .noteActions {
+    position: static;
+  }
+}

@@ -18,6 +18,12 @@
 | Pilot | Observe learner using synthetic material without coaching. Record time, wrong turns and recovery. Fix any data loss, blocked core task or inaccessible essential control before release. |
 | Future server | Owner isolation on every endpoint and vector query, session expiry, CSRF, revoked access, migration rollback, retry replay, concurrent offline edits, deletion propagation and backup recovery. |
 
+## Speech pilot
+
+The default recorder and on-demand speech worker process audio locally. Live captions are separate and off by default. Enabling them can transmit speech to the browser provider even when the application only requests same-origin assets. Leave captions off for private speech. Device translation and playback depend on locally available browser features and voices. Audio downloads are readable copies outside application deletion.
+
+Before trusting drafts, use consented non-confidential clips on the intended phone and laptop. Cover English, Hindi, Marathi, switched languages, pauses, background noise, statute titles, spoken section numbers and negation. Compare transcripts with the original recording and have a bilingual reviewer compare English meaning. Record counts of changed terms, omitted passages, invented statements, incorrect numbers and failed rejections per language. Measure download size, processing time, offline repeat, cancellation, memory failures and ability to save without typing. Keep results anonymous. Treat any silent change to a material legal fact as a failed case. Keep the original, discard the faulty draft and never turn unreviewed text into study material. No language has passed this pilot yet.
+
 ## Future AI and RAG approval gate
 
 A ChatGPT subscription does not establish API access or a spending budget. Compare manual study and keyword search first. Require opt-in per source and an approved server-side provider, data policy and cost ceiling before transmitting material.
