@@ -1,23 +1,39 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 test.use({
-  launchOptions: {
-    executablePath: process.env.CHROMIUM_PATH,
-    args: ["--use-fake-device-for-media-stream"],
-  },
+  channel: "chromium",
   viewport: { width: 360, height: 800 },
 });
+// Supply repeatable audio on runners without a microphone. MediaRecorder,
+// encoding, IndexedDB storage and playback still run in the real browser.
+async function useSyntheticMicrophone(page: Page) {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      const output = audio.createMediaStreamDestination();
+      const tone = audio.createOscillator();
+      tone.connect(output);
+      await audio.resume();
+      tone.start();
+      return output.stream;
+    };
+  });
+}
+
 test("record and play a linked draft offline, save and reopen the right paragraph", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["microphone"]);
+  await useSyntheticMicrophone(page);
   await page.goto("/");
   await expect(page.getByText("Offline ready")).toBeVisible();
   await context.setOffline(true);
   await page.getByText("How to read a Bare Act").click();
   await page.getByLabel("Next Paragraph").click();
   await page.getByText("Record note").click();
-  await expect(page.getByText("0:01")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Recording$/ }),
+  ).toBeVisible();
+  await expect(page.locator(".counter")).toHaveText(/0:0[1-9]|0:[1-5]\d/);
   await page.getByText("Pause", { exact: true }).click();
   await page.getByText("Resume", { exact: true }).click();
   await page.getByText("Stop", { exact: true }).click();
@@ -65,9 +81,8 @@ test("denied microphone is explained without creating a note", async ({
 });
 test("opt-in captions and on-device translation preserve the original words after accepting and saving", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["microphone"]);
+  await useSyntheticMicrophone(page);
   await page.addInitScript(() => {
     class Recognition {
       lang = "";
@@ -111,7 +126,10 @@ test("opt-in captions and on-device translation preserve the original words afte
   await page.getByLabel("Speech language").selectOption("mr-IN");
   await page.getByLabel("Live captions here").check();
   await page.getByText("Record note", { exact: true }).click();
-  await expect(page.getByText("0:01")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Recording$/ }),
+  ).toBeVisible();
+  await expect(page.locator(".counter")).toHaveText(/0:0[1-9]|0:[1-5]\d/);
   await page.getByText("Stop", { exact: true }).click();
   await page.getByText("Translate transcript").click();
   await expect(page.getByText("Article 14")).toBeVisible();
@@ -131,14 +149,17 @@ test("offline first use without a speech model still allows saving and deleting 
   page,
   context,
 }) => {
-  await context.grantPermissions(["microphone"]);
+  await useSyntheticMicrophone(page);
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.goto("/#/notes");
   await expect(page.getByText("Offline ready")).toBeVisible();
   await context.setOffline(true);
   await page.getByText("Record note", { exact: true }).click();
-  await expect(page.getByText("0:01")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Recording$/ }),
+  ).toBeVisible();
+  await expect(page.locator(".counter")).toHaveText(/0:0[1-9]|0:[1-5]\d/);
   await page.getByText("Stop", { exact: true }).click();
   await expect(page.getByText(/Audio saved/)).toBeVisible();
   expect(requests.some((url) => url.includes("/speech-v1/"))).toBe(false);
