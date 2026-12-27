@@ -1,10 +1,18 @@
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { cpSync } from "node:fs";
 
 export default defineConfig({
   worker: { format: "es" },
+  server: {
+    fs: {
+      allow: [
+        searchForWorkspaceRoot(process.cwd()),
+        "../docs/semester-1-question-bank.md",
+      ],
+    },
+  },
   plugins: [
     react(),
     {
@@ -16,6 +24,7 @@ export default defineConfig({
           "dexie",
           "dexie-react-hooks",
           "lucide-react",
+          "ts-fsrs",
           "pdfjs-dist",
           "workbox-core",
           "@fontsource-variable/source-sans-3",
