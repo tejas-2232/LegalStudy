@@ -37,7 +37,7 @@ export function AccountGate({
   );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [confirmLink, setConfirmLink] = useState(false);
+  const [confirmAccount, setConfirmAccount] = useState<string>();
   const ownership = useLiveQuery(async () => {
     try {
       return { owner: (await db.ownership.get("library"))?.account };
@@ -102,7 +102,7 @@ export function AccountGate({
   async function signOut() {
     setBusy(true);
     setNotice("");
-    setConfirmLink(false);
+    setConfirmAccount(undefined);
     try {
       const { error } = await client!.auth.signOut({ scope: "local" });
       if (error) throw error;
@@ -114,12 +114,12 @@ export function AccountGate({
   }
 
   async function link() {
-    if (!account) return;
+    if (!account || account !== confirmAccount) return;
     setBusy(true);
     setNotice("");
     try {
       await linkLocalLibrary(account);
-      setConfirmLink(false);
+      setConfirmAccount(undefined);
     } catch {
       setNotice(
         "Could not link this library. It may already be linked in another tab.",
@@ -195,7 +195,7 @@ export function AccountGate({
           {account &&
             (ownership.owner === account ? (
               <p role="status">Local library linked.</p>
-            ) : confirmLink ? (
+            ) : confirmAccount === account ? (
               <>
                 <p>
                   Link this browser’s existing library to{" "}
@@ -204,12 +204,18 @@ export function AccountGate({
                 <button className="primary" disabled={busy} onClick={link}>
                   Confirm link
                 </button>{" "}
-                <button disabled={busy} onClick={() => setConfirmLink(false)}>
+                <button
+                  disabled={busy}
+                  onClick={() => setConfirmAccount(undefined)}
+                >
                   Cancel
                 </button>
               </>
             ) : (
-              <button disabled={busy} onClick={() => setConfirmLink(true)}>
+              <button
+                disabled={busy}
+                onClick={() => setConfirmAccount(account)}
+              >
                 Link this local library
               </button>
             ))}
