@@ -26,6 +26,10 @@ export function startCaptions(
   if (!speechEngine) return;
   const recognition = new speechEngine();
   let stopped = false;
+  let resolveEnd: () => void;
+  const ended = new Promise<void>((resolve) => {
+    resolveEnd = resolve;
+  });
   recognition.lang = language;
   recognition.continuous = true;
   recognition.onresult = ({ results, resultIndex }) => {
@@ -35,6 +39,7 @@ export function startCaptions(
   };
   recognition.onerror = recognition.onend = () => {
     if (!stopped) failed();
+    resolveEnd();
   };
   recognition.start();
   return () => {
@@ -42,7 +47,12 @@ export function startCaptions(
     try {
       recognition.stop();
     } catch {
-      /* The browser may already have ended recognition. */
+      resolveEnd();
     }
+    // A provider can deliver the last sentence after stop(). Bound the wait.
+    return Promise.race([
+      ended,
+      new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+    ]);
   };
 }

@@ -22,6 +22,7 @@ export interface Note {
   revision: number;
   language: Language;
   transcript: string;
+  english?: string;
   draft: boolean;
 }
 export interface Recording {

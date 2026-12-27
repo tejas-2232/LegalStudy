@@ -14,7 +14,13 @@ export function record(
   const chunks: Blob[] = [];
   let interrupted = false;
   let stopping = false;
-  let stopCaptions: (() => void) | undefined;
+  let stopCaptions: ReturnType<typeof startCaptions>;
+  const pending: Promise<void>[] = [];
+  function endCaptions() {
+    if (!stopCaptions) return;
+    pending.push(stopCaptions());
+    stopCaptions = undefined;
+  }
   function listen() {
     if (!captions) return;
     try {
@@ -26,7 +32,7 @@ export function record(
   function stop() {
     if (stopping) return;
     stopping = true;
-    stopCaptions?.();
+    endCaptions();
     if (recorder.state !== "inactive") recorder.stop();
     stream.getTracks().forEach((track) => track.stop());
   }
@@ -37,9 +43,10 @@ export function record(
     interrupted = true;
     stop();
   };
-  recorder.onstop = () => {
+  recorder.onstop = async () => {
     interrupted ||= !stopping;
     stop();
+    await Promise.all(pending);
     finish(
       new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType }),
       interrupted,
@@ -51,7 +58,7 @@ export function record(
     stop,
     pause() {
       recorder.pause();
-      stopCaptions?.();
+      endCaptions();
     },
     resume() {
       recorder.resume();

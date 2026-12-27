@@ -1,12 +1,19 @@
 # Architecture decisions and repository plan
 
-M1 is implemented. Later decisions are proposals. Validate dependency versions together when the relevant milestone starts.
+M1 and voice milestones 2A–2B are implemented for review. Later decisions are proposals. Validate dependency versions together when the relevant milestone starts.
 
-## Run and verify M1
+## Run and verify the web app
 
-From web/ with Node 24 run `npm ci`, then `npm run dev` for editing. Use `npm run lint`, `npm test` and `npm run build` for checks. After building, install the Chromium test browser with `npx playwright install chromium` and run `npm run e2e`. With an existing compatible browser set CHROMIUM_PATH to its executable path instead. Preview the production build using `npm run preview -- --host 0.0.0.0 --port 3000 --strictPort`. When required, set Vite’s __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS to the exact preview hostname. Use HTTPS or localhost and wait for Offline ready in Settings. The development build omits the service worker.
+From web/ with Node 24 run `ONNXRUNTIME_NODE_INSTALL=skip npm ci`, then `npm run dev` for editing. Use `npm run lint`, `npm test` and `npm run build` for checks. After building, install the Chromium test browser with `npx playwright install chromium` and run `npm run e2e`. With an existing compatible browser set CHROMIUM_PATH to its executable path instead. Preview the production build using `npm run preview -- --host 0.0.0.0 --port 3000 --strictPort`. When required, set Vite’s __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS to the exact preview hostname. Use HTTPS or localhost and wait for Offline ready in Settings. The development build omits the service worker.
 
-M1 uses a small hash router in src/main.tsx, a top navigation bar on desktop and bottom bar on phones. Dexie separates subjects, material metadata, bodies and positions. This keeps reading history independent for bundled guides and avoids reading file contents during list refreshes. Only the default display size uses localStorage. PDF.js loads on demand with a local worker. The production service worker precaches the renderer, worker, fonts, maps and application assets for offline use. The repository contains a CI workflow only. Hosting and deployment decisions remain open.
+M1 uses a small hash router in src/main.tsx, a top navigation bar on desktop and bottom bar on phones. Dexie separates subjects, material metadata, bodies and positions. This keeps reading history independent for bundled guides and avoids reading file contents during list refreshes. The default display size and preferred recording language use localStorage. PDF.js loads on demand with a local worker. The production service worker precaches the renderer, worker, fonts, maps and application assets for offline use. The root netlify.toml configures a static Netlify build from web/ to dist/ with security headers. No site, database or cloud account is provisioned. Choose a stable dedicated HTTPS origin before entering personal data. A later domain change starts a separate library.
+
+## Voice capture and English drafts
+
+- MediaRecorder captures the browser’s native format. A stopped recording can be saved without speech services. Notes optionally starts Web Speech recognition with a language code and waits up to 1.5 seconds for final results on stop. Provider behaviour varies. Reader recording always leaves captions off.
+- Only a learner request starts local inference. OfflineAudioContext decodes at 16 kHz. A dedicated worker runs quantized Whisper base via Transformers.js and single-thread ONNX Runtime Web. Hindi and Marathi use two passes over the same audio for original transcription and direct English translation. English uses one pass. Cancel terminates the worker. Existing captions can also use the browser’s on-device Translator API if available. English playback selects a local device voice.
+- The lockfile pins the npm model distribution sts-whisper-base and runtime. Vite copies the model and WASM under /speech-v1/. Remote model loading is disabled. Workbox excludes these assets from installation, then caches successful same-origin responses on demand. Budget about 95 MB for first use. Bump the path and cache name together on updates. Eviction can require another download. Offline ready covers reading and recording, independent of the optional model.
+- The worker generates personal drafts from the learner’s own speech. Revision points split sentences and add no legal material. Compare opens the linked text locally and highlights missing written numbers. These checks cannot establish legal accuracy. Keep legal question generation and retrieval out of this flow.
 
 ## Decision record
 

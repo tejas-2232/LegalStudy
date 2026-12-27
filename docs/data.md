@@ -62,3 +62,7 @@ Queue mutations atomically with local edits. Push in dependency order, retry wit
 ## Implemented voice storage (2A)
 
 Dexie v2 adds notes indexed by creation time, subject and source ID, plus recordings keyed by the same UUID. Audio blobs are kept outside list queries. A stopped recording and draft commit together. Edits and deletion require a matching revision. Source links snapshot the document or guide ID, title, page or paragraph number and unit. Deleting a material detaches the reference while retaining the recording. Removing a subject clears its assignment. Language preference is stored locally. Live caption consent resets when leaving Notes.
+
+## English drafts (2B)
+
+The v2 note record adds an optional `english` string with no new index. Existing notes with no English text remain valid. Each record keeps `language` (en-IN, hi-IN or mr-IN), `transcript` and a separate audio blob. Search checks the title, both texts and linked material title. A candidate stays in component memory until accepted. **Use draft** updates the editor. **Save note** commits the edited fields with a revision check. Discarding a candidate, cancelling processing or losing the model cache leaves the saved audio intact. Text edits require an explicit save. Browser closure can lose unsaved edits. No audio, notes or documents are put in the service worker cache.

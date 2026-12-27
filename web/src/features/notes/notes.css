@@ -122,3 +122,52 @@
     padding: 8px;
   }
 }
+.translate {
+  display: grid;
+  gap: 10px;
+  background: #eef4ef;
+  padding: 16px;
+  border-radius: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.translate p {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.translate ul {
+  padding-left: 22px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sourceCheck {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.excerpt {
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.noteActions {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 26px white;
+  background: white;
+  border-top: 1px solid var(--edge);
+  padding-block: 10px;
+}
+.noteActions .primary {
+  flex: 1;
+}
+.voice :is(input, textarea, select, button, a) {
+  scroll-margin-bottom: 90px;
+}
+@media (max-height: 480px) {
+  .noteActions {
+    position: static;
+  }
+}

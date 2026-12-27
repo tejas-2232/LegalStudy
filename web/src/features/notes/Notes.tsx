@@ -9,6 +9,7 @@ import {
   BookOpen,
   AudioLines,
 } from "lucide-react";
+import { English } from "./English";
 import { Dialog } from "../../ui/Dialog";
 import { message, type Subject, type Library } from "../../storage/library";
 import {
@@ -104,8 +105,24 @@ function Editor({
 }) {
   const [note, setNote] = useState(session.note);
   const [error, setError] = useState("");
+  const [reviewing, setReviewing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
+  function canLeave() {
+    const initial = session.note;
+    const edited =
+      note.title !== initial.title ||
+      note.transcript !== initial.transcript ||
+      note.english !== initial.english ||
+      note.subjectId !== initial.subjectId;
+    return (
+      !busy &&
+      (!edited ||
+        window.confirm(
+          "Discard unsaved edits? The saved recording will remain in Notes.",
+        ))
+    );
+  }
   async function submit() {
     setBusy(true);
     try {
@@ -127,7 +144,7 @@ function Editor({
             : "Voice note"
       }
       close={() => {
-        if (!busy) close();
+        if (canLeave()) close();
       }}
     >
       <div className="voice">
@@ -141,54 +158,73 @@ function Editor({
             {note.source && (
               <a
                 href={"#/read/" + note.source.id + "/" + note.source.at}
-                onClick={close}
+                onClick={(event) => {
+                  if (canLeave()) close();
+                  else event.preventDefault();
+                }}
               >
                 <BookOpen size={20} />
                 {note.source.title} · {note.source.unit} {note.source.at}
               </a>
             )}
-            <label>
-              Title
-              <input
-                maxLength={150}
-                value={note.title}
-                onChange={(e) => setNote({ ...note, title: e.target.value })}
-              />
-            </label>
-            <SubjectPicker
-              subjects={subjects}
-              value={note.subjectId}
-              onChange={(subjectId) => setNote({ ...note, subjectId })}
+            <English
+              onReview={setReviewing}
+              note={note}
+              audio={session.audio}
+              change={(fields) =>
+                setNote((current) => ({ ...current, ...fields }))
+              }
             />
-            <label>
-              Transcript (optional)
-              <textarea
-                rows={3}
-                value={note.transcript}
-                onChange={(e) =>
-                  setNote({ ...note, transcript: e.target.value })
-                }
-              />
-            </label>
+            {!reviewing && (
+              <>
+                <label>
+                  Title
+                  <input
+                    maxLength={150}
+                    value={note.title}
+                    onChange={(e) =>
+                      setNote({ ...note, title: e.target.value })
+                    }
+                  />
+                </label>
+                <SubjectPicker
+                  subjects={subjects}
+                  value={note.subjectId}
+                  onChange={(subjectId) => setNote({ ...note, subjectId })}
+                />
+                <label>
+                  Transcript (optional)
+                  <textarea
+                    rows={3}
+                    value={note.transcript}
+                    onChange={(e) =>
+                      setNote({ ...note, transcript: e.target.value })
+                    }
+                  />
+                </label>
+              </>
+            )}
           </>
         )}
         {error && <p role="alert">{error}</p>}
-        <div className="between">
-          <button
-            className={deleting ? "danger" : "primary"}
-            disabled={busy}
-            onClick={submit}
-          >
-            {deleting ? "Confirm deletion" : "Save note"}
-          </button>
-          <button
-            className="red link"
-            disabled={busy}
-            onClick={() => setDeleting(!deleting)}
-          >
-            {deleting ? "Cancel" : "Delete"}
-          </button>
-        </div>
+        {!reviewing && (
+          <div className="between noteActions">
+            <button
+              className={deleting ? "danger" : "primary"}
+              disabled={busy}
+              onClick={submit}
+            >
+              {deleting ? "Confirm deletion" : "Save note"}
+            </button>
+            <button
+              className="red link"
+              disabled={busy}
+              onClick={() => setDeleting(!deleting)}
+            >
+              {deleting ? "Cancel" : "Delete"}
+            </button>
+          </div>
+        )}
       </div>
     </Dialog>
   );
@@ -441,7 +477,7 @@ export function Notes({ data }: { data: Library }) {
     ? result.filter(
         (n) =>
           (filter === "all" || filter === n.subjectId) &&
-          [n.title, n.transcript, n.source?.title]
+          [n.title, n.transcript, n.english, n.source?.title]
             .join(" ")
             .toLowerCase()
             .includes(query.toLowerCase().trim()),

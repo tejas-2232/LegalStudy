@@ -1,6 +1,6 @@
 # Delivery plan and approval register
 
-Status — M1 implemented for private review. Voice-first 2A and 2B approved. Subsequent milestones await approval. Each ends with a demo, test evidence, limitations and an updated roadmap. Keep incomplete features out of navigation.
+Status — M1 and 2A implemented. 2B implemented for experimental review. The local speech model needs a real-voice pilot before relying on it for exam preparation. Subsequent milestones await approval. Each ends with a demo, test evidence, limitations and an updated roadmap. Keep incomplete features out of navigation.
 
 ## M1 review evidence
 
@@ -16,6 +16,15 @@ Status — M1 implemented for private review. Voice-first 2A and 2B approved. Su
 Implemented Notes, reader-linked recording, language preferences, optional live captions, pause and resume, automatic audio draft on stop, playback, search, audio download, editing and deletion. Original audio stays in IndexedDB. Close the recording screen to stop and retain a draft. Keep the tab open until saving completes. A forced browser shutdown during capture can lose the active recording. Maximum five minutes per recording. Live captions are opt-in on Notes and may involve browser-provider processing. Device and provider language support varies.
 
 Local checks passed for strict build, lint, four storage tests and four M1 Chromium tests. Two microphone tests passed after fixing local media playback permissions, including simulated permission denial and an offline synthetic microphone recording with pause, playback, reload and source navigation. Live provider recognition and physical device microphones still require device checks.
+
+## 2B · English study notes
+
+Implemented in web/src/features/notes, web/src/storage/notes.ts, web/vite.config.ts, web/tests/voice.spec.ts, the web CI workflow and netlify.toml. Existing 2A audio drafts can be reopened. Choose the spoken language, request a draft, compare it with the recording and linked source, then discard or accept and explicitly save. The original recording stays available in either case. The model needs an initial download and may be slow on phones. Netlify is configured for a static HTTPS site. No hosting or backend was provisioned.
+
+- Local Node 24 clean lockfile install, lint, strict production build, six Vitest tests and eight Chromium browser tests passed. Tests include simulated microphone input and denial, late captions, an on-device translator stub, linked paragraph comparison, number warnings, preserving both texts after reload and saving audio offline without a downloaded model.
+- Additional production Chromium checks with synthetic English, Hindi, Marathi and mixed speech exercised the actual quantized model. A synthetic English audio stream went through MediaRecorder, inference, save, reload and a second inference offline. Local checks used the proposed Netlify response headers. The editor fit Chromium viewports of 320, 390 and 1366 CSS pixels without horizontal scrolling. The model misheard “Contract” as “Contra act”. Indic samples produced serious transcription and translation errors. A mixed sample lost Hindi entirely. Tests cover rejecting repeated fragments, wrong-script results and changed written digits. Plausible mistakes can pass these checks. Do not use unchecked drafts as legal sources.
+- Physical microphones, real browser caption providers and Translator language support, local read-aloud voices, Safari, Firefox, assistive technology, hosted Netlify behaviour and remote CI remain unverified. Before personal use, try short clips with the learner on the intended devices and follow the [speech pilot](assurance.md#speech-pilot). Retain recordings independently. There is no automatic transfer between devices.
+- Next proposed milestone is local recovery. Confirm backup privacy requirements and a stable site address first. No Supabase or application login is needed for these milestones.
 
 ## Implementation sequence
 
@@ -49,6 +58,6 @@ After MVP, decide separately on verified syllabus packs, authenticated backup an
 
 **Before distributing legal material** — Use the [KBCNMU 2024–25 map](nmu-llb.md) based on the supplied Syllabus.pdf for planning. Confirm college, teaching mode, recognition, admission year, semester, official papers, exam language, prescribed editions, permitted sources and reviewer. Approve rights for any bundled notes. See [study worksheet](study.md). Syllabus drift and amended laws require a date-specific review.
 
-**Before remote features** — Approve hosting provider, region, cost cap and deployment permissions, including any free public hosting. Separately decide identity method, recovery, sync scope, deletion policy and conflict rules. Approve AI provider, billing, permitted inputs, retention, evaluation thresholds and source licenses before an AI pilot. No expenditure is authorized.
+**Before remote features** — Netlify is selected. Confirm the site, cost cap and deployment permissions before publishing. Separately decide identity method, recovery, sync scope, deletion policy and conflict rules. Approve AI provider, billing, permitted inputs, retention, evaluation thresholds and source licenses before an AI pilot. No expenditure is authorized.
 
 **Engineering risks** — Browser installation and storage differ across platforms. Keep tab use functional and test restoration on real devices. PDF text order can be inaccurate. Keep the original page accessible. Scheduler upgrades can shift dates. Version fixtures and migrate explicitly. A new service worker can encounter old data. Test upgrades with two open tabs.
