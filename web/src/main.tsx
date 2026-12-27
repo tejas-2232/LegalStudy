@@ -1,3 +1,4 @@
+import { Backup } from "./features/Backup";
 import { AccountGate } from "./features/account/Account";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
@@ -277,6 +278,7 @@ function App({ account }: { account: ReactNode }) {
       {modal === "settings" && (
         <Dialog title="Settings" close={close}>
           {account}
+          <Backup />
           <label className="size">
             Default reading size
             <select

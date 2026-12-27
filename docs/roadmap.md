@@ -30,6 +30,12 @@ Implemented in web/src/features/notes, web/src/storage/notes.ts, web/vite.config
 
 Production build, lint, seven unit tests and eight existing Chromium journeys passed. A separate Chromium smoke test with mocked Supabase endpoints exercised the Google PKCE callback, explicit linking, sign-out, second-account lockout and owner unlock. A configured build limits auth connections to the supplied Supabase project origin. Live Google OAuth still needs owner configuration and a real-account check.
 
+## Backup and restore
+
+Settings provides a full backup, an incremental export based on the most recent backup file and a restore preview. The versioned .lawloop file keeps binary bodies separate from metadata. Restores add missing records, skip identical records and preserve conflicting note versions as separate copies. Existing document metadata, subjects and reading positions are kept when they differ. Deletions never propagate. A fresh browser should restore the full file first and then each changes file in order. Keep the files private and verify the downloads.
+
+Local production build, lint, nine unit tests and nine Chromium tests passed. Tests cover five notes plus two, repeated restore, retaining conflicting note versions, damaged file rejection and offline playback with the linked paragraph in a fresh browser. Physical devices and hosted deployment await verification.
+
 ## Implementation sequence
 
 | Milestone | Scope and likely paths | Exit evidence |
@@ -38,7 +44,7 @@ Production build, lint, seven unit tests and eight existing Chromium journeys pa
 | 2A · Voice notebook | Notes, reader and local stores | P4 adapted for spoken input. See evidence above. |
 | 2B · English study notes | Local speech recognition, translation and review | Preserve audio and check drafts against their source. |
 | Google sign-in | Optional Supabase Auth and explicit local library linking | Verify callback, owner access and sign-out with a configured project. [Setup](google-sign-in.md). |
-| Recovery | Original P8 full-library export, restore and erase | Pending separate scope following the voice-first revision. |
+| Recovery | Full and incremental local backups, preview and safe restore | Verify a fresh browser can replay audio and reopen the linked reading offline. Workspace erasure remains separate. |
 | M3 · Cards and review | features/review, note actions, Today, storage and backup format | P5–P6. Validate FSRS fixtures, interrupted sessions, stale tabs and backward-compatible restore. |
 | M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
 
@@ -51,7 +57,7 @@ After MVP, decide separately on verified syllabus packs, authenticated backup an
 - [ ] P4. Write, edit and find a note offline. Follow its source and return. Delete its source with confirmation and retain readable notes. A failed save leaves the draft available.
 - [ ] P5–P6. Create cards from a note and independently. Reveal before grading. Under a fixed clock each grade matches expected FSRS state. Double submission creates one review. Reload preserves due dates. Archived cards stay out of the queue.
 - [ ] P7. For two cards graded three times today and a third graded eight days ago, show three reviews today and two distinct cards this week using a rolling seven-day window. Verify grade counts, subject filters and midnight rollover.
-- [ ] P8. With connectivity disabled, reopen and complete the study loop. Restore an exported archive in an empty profile and compare document bytes, anchors, notes, schedules and totals. Reject corrupt archives and occupied destinations without mutation.
+- [ ] P8. With connectivity disabled, reopen and complete the study loop. Restore an exported archive in an empty profile and compare document bytes, anchors, notes, schedules and totals. Reject corrupt archives without mutation and preserve existing items in occupied destinations. Confirm changes files and repeated imports do not duplicate unchanged items.
 - [ ] All core tasks work with keyboard, large text and a screen reader. No unresolved critical accessibility or data-loss defects. In the pilot, the learner resumes within two actions, completes a short review without help and explains how to protect a backup. Record observed results.
 - [ ] CI passes on a clean checkout. Verify private content stays off the network and cached assets survive an offline launch. Measure on the target phone, aiming for a warm Today screen within two seconds and visible grade feedback within 300 ms.
 
