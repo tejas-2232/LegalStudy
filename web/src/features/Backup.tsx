@@ -53,8 +53,8 @@ export function Backup() {
     <section aria-label="Backup and restore">
       <h3>Backup and restore</h3>
       <p>
-        Save a private copy of this browser’s library, including PDFs and voice
-        notes.
+        Save a private copy of this browser’s library, including PDFs, voice
+        notes and flashcard reviews.
       </p>
       <button disabled={busy} onClick={() => download(false)}>
         Download full backup

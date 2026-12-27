@@ -1,3 +1,4 @@
+import Flashcards from "./features/flashcards/Flashcards";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import {
   LibraryBig,
   Folders,
   Settings,
+  Layers,
   CloudCheck,
   CloudOff,
   CalendarDays,
@@ -37,6 +39,7 @@ const links = [
   { path: "/", label: "Today", icon: House },
   { path: "/library", label: "Library", icon: LibraryBig },
   { path: "/notes", label: "Notes", icon: Mic },
+  { path: "/flashcards", label: "Flashcards", icon: Layers },
   { path: "/subjects", label: "Subjects", icon: Folders },
 ];
 
@@ -251,6 +254,8 @@ function App() {
               Material unavailable. <a href="#/library">Return to library</a>
             </p>
           )
+        ) : section === "flashcards" ? (
+          <Flashcards />
         ) : section === "notes" ? (
           <Notes data={data} />
         ) : section === "subjects" ? (

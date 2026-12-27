@@ -66,3 +66,9 @@ Dexie v2 adds notes indexed by creation time, subject and source ID, plus record
 ## English drafts (2B)
 
 The v2 note record adds an optional `english` string with no new index. Existing notes with no English text remain valid. Each record keeps `language` (en-IN, hi-IN or mr-IN), `transcript` and a separate audio blob. Search checks the title, both texts and linked material title. A candidate stays in component memory until accepted. **Use draft** updates the editor. **Save note** commits the edited fields with a revision check. Discarding a candidate, cancelling processing or losing the model cache leaves the saved audio intact. Text edits require an explicit save. Browser closure can lose unsaved edits. No audio, notes or documents are put in the service worker cache.
+
+## Curated flashcard reviews
+
+The app bundles stable IDs and content from the Semester I question bank. IndexedDB v4 adds immutable review records with an event ID, card ID, time and recall grade. A transaction rejects stale or early submissions. The pinned FSRS version replays events in timestamp and ID order. The app needs no account or network connection to review after its offline assets have cached.
+
+Backup v2 includes review events. The importer accepts v1 backups as well. Restoring the same event ID is idempotent. Separate review events from different devices are replayed together. Changing the bundled questions should use new IDs when the meaning of a card changes.

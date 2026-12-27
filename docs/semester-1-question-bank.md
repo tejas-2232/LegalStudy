@@ -44,4 +44,4 @@ Original English practice questions for the three-year LL.B., mapped to the supp
 
 ## Using the bank in Lawloop
 
-Treat a card’s ID, paper code, syllabus page, question, answer and legal citation as separate fields. Give the learner a question first, then reveal the answer and citation together. Keep this draft in review until the legal references and the learner’s applicable syllabus have been checked. Add separately labeled past-paper questions when official papers are available.
+The app displays subject names first. Questions carry their syllabus page and legal citation. Review the cited authority and confirm the learner’s applicable syllabus before relying on this starter deck for exam preparation.

@@ -1,0 +1,34 @@
+import "fake-indexeddb/auto";
+import { expect, test } from "vitest";
+import { Rating } from "ts-fsrs";
+import { cards, subjects } from "../features/flashcards/deck";
+import { exportBackup, inspectBackup, restoreBackup } from "./backup";
+import { db } from "./library";
+import { dueAt, recordReview } from "./reviews";
+
+test("all five papers have three complete cards with unique IDs", () => {
+  expect(new Set(cards.map((card) => card.id)).size).toBe(15);
+  for (const subject of subjects) {
+    expect(cards.filter((card) => card.subject === subject)).toHaveLength(3);
+  }
+  expect(
+    cards.every((card) => card.question && card.answer && card.citation),
+  ).toBe(true);
+});
+
+test("reviews schedule deterministically and restore without duplicating history", async () => {
+  const id = "L104-01";
+  const now = Date.UTC(2026, 9, 1, 9);
+  const full = await exportBackup();
+  const next = await recordReview(id, Rating.Good, 0, now);
+  expect(next).toBeGreaterThan(now);
+  await expect(recordReview(id, Rating.Easy, 0, now)).rejects.toThrow(
+    "schedule changed",
+  );
+  const delta = await inspectBackup((await exportBackup(full.file)).file);
+  expect(delta.records.map((record) => record.entry.kind)).toEqual(["review"]);
+  await db.reviews.clear();
+  expect(await restoreBackup(delta)).toMatchObject({ added: 1 });
+  expect(await restoreBackup(delta)).toMatchObject({ skipped: 1 });
+  expect(dueAt(await db.reviews.toArray())).toBe(next);
+});

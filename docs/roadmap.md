@@ -32,6 +32,10 @@ Settings provides a full backup, an incremental export based on the most recent 
 
 Local production build, lint, nine unit tests and nine Chromium tests passed. Tests cover five notes plus two, repeated restore, retaining conflicting note versions, damaged file rejection and offline playback with the linked paragraph in a fresh browser. Physical devices and hosted deployment await verification.
 
+## M3 · Semester I flashcards
+
+Flashcards presents the 15 curated questions from [the Semester I bank](semester-1-question-bank.md), with subject names, answer reveal, legal citations, four recall ratings and a due count. Review events are stored locally and replayed with the pinned FSRS scheduler to derive due dates. Full and incremental backups carry these events. Authoring cards from personal notes and passages remains a separate slice. Local lint, production build, ten unit tests and ten Chromium journeys passed. The browser test covers opening the deck offline, filtering by subject, revealing the citation, grading and reloading. The storage test covers restoring review history without duplication.
+
 ## Implementation sequence
 
 | Milestone | Scope and likely paths | Exit evidence |
@@ -40,7 +44,7 @@ Local production build, lint, nine unit tests and nine Chromium tests passed. Te
 | 2A · Voice notebook | Notes, reader and local stores | P4 adapted for spoken input. See evidence above. |
 | 2B · English study notes | Local speech recognition, translation and review | Preserve audio and check drafts against their source. |
 | Recovery | Full and incremental backups with safe restore | Local browser tests passed. Workspace erasure remains separate. |
-| M3 · Cards and review | features/review, note actions, Today, storage and backup format | P5–P6. Validate FSRS fixtures, interrupted sessions, stale tabs and backward-compatible restore. |
+| M3 · Cards and review | Semester I deck, local review scheduling and backup integration | Curated deck implemented. Personal card authoring remains pending. |
 | M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
 
 After MVP, decide separately on verified syllabus packs, authenticated backup and sync, grounded retrieval, then evaluated adaptive assistance. Each requires a fresh scope and approval.
