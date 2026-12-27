@@ -176,3 +176,63 @@ test("offline first use without a speech model still allows saving and deleting 
   await page.getByText("Confirm deletion").click();
   await expect(page.locator(".recording")).toHaveCount(0);
 });
+
+test("a fresh offline browser restores a linked recording from a downloaded backup", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await useSyntheticMicrophone(page);
+  await page.goto("/");
+  await page.getByText("How to read a Bare Act").click();
+  await page.getByLabel("Next Paragraph").click();
+  await page.getByText("Record note").click();
+  await expect(page.locator(".counter")).toHaveText(/0:0[1-9]/);
+  await page.getByText("Stop", { exact: true }).click();
+  await expect(page.getByText(/Audio saved/)).toBeVisible();
+  await page.getByLabel("Transcript (optional)").fill("My backup example.");
+  await page.getByText("Save note").click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download full backup" }).click();
+  const file = await (await download).path();
+  const fresh = await browser.newContext();
+  try {
+    const restored = await fresh.newPage();
+    await restored.goto(baseURL!);
+    await expect(restored.getByText("Offline ready")).toBeVisible();
+    await fresh.setOffline(true);
+    await restored.getByRole("button", { name: "Settings" }).click();
+    await restored.getByText("Restore backup", { exact: true }).click();
+    await restored.getByLabel("Backup to restore").setInputFiles(file!);
+    await expect(
+      restored
+        .getByRole("status")
+        .filter({ hasText: "Full backup with 1 voice notes" }),
+    ).toBeVisible();
+    await restored.getByRole("button", { name: "Confirm restore" }).click();
+    await expect(restored.getByText(/Restored \d+ items/)).toBeVisible();
+    await restored.getByLabel("Close", { exact: true }).click();
+    await restored.getByRole("link", { name: "Notes" }).click();
+    await restored.locator(".recording").click();
+    await expect(restored.getByLabel("Transcript (optional)")).toHaveValue(
+      "My backup example.",
+    );
+    await restored
+      .locator("audio")
+      .evaluate((audio) => (audio as HTMLAudioElement).play());
+    await expect
+      .poll(() =>
+        restored
+          .locator("audio")
+          .evaluate((audio) => (audio as HTMLAudioElement).currentTime),
+      )
+      .toBeGreaterThan(0);
+    await restored.getByRole("link", { name: /Paragraph 2/ }).click();
+    await expect(restored.getByLabel("Paragraph", { exact: true })).toHaveValue(
+      "2",
+    );
+  } finally {
+    await fresh.close();
+  }
+});
