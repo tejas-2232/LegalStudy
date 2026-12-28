@@ -7,7 +7,7 @@ import {
   recordReview,
   type Review,
 } from "../../storage/reviews";
-import { cards, subjects } from "./deck";
+import { cards, sets, subjects } from "./deck";
 import "./flashcards.css";
 
 const dateTime = new Intl.DateTimeFormat(undefined, {
@@ -16,6 +16,7 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
 });
 
 export default function Flashcards() {
+  const [set, setSet] = useState("");
   const [subject, setSubject] = useState("");
   const [now, setNow] = useState(Date.now);
   const [active, setActive] = useState<{ id: string; count: number }>();
@@ -74,7 +75,11 @@ export default function Flashcards() {
     if (history) history.push(review);
     else byCard.set(review.cardId, [review]);
   }
-  const deck = cards.filter((card) => !subject || card.subject === subject);
+  const deck = cards.filter(
+    (card) =>
+      (!subject || card.subject === subject) &&
+      (!set || String(card.set) === set),
+  );
   const scheduled = deck
     .map((card) => ({
       card,
@@ -90,12 +95,22 @@ export default function Flashcards() {
     setSelected(undefined);
   }
 
-  function returnToDeck() {
-    restoreDeckFocus.current = true;
+  function clearSession() {
     resetAnswer();
     setActive(undefined);
     setPractice(undefined);
     setError("");
+  }
+
+  function returnToDeck() {
+    restoreDeckFocus.current = true;
+    clearSession();
+  }
+
+  function resetSession() {
+    clearSession();
+    setNotice("");
+    setNow(Date.now());
   }
 
   function startPractice(ids: string[]) {
@@ -159,17 +174,30 @@ export default function Flashcards() {
           disabled={busy}
           onChange={(event) => {
             setSubject(event.target.value);
-            setActive(undefined);
-            resetAnswer();
-            setPractice(undefined);
-            setNotice("");
-            setError("");
-            setNow(Date.now());
+            resetSession();
           }}
         >
           <option value="">All subjects</option>
           {subjects.map((name) => (
             <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Question set
+        <select
+          value={set}
+          disabled={busy}
+          onChange={(event) => {
+            setSet(event.target.value);
+            resetSession();
+          }}
+        >
+          <option value="">All sets</option>
+          {sets.map((number) => (
+            <option key={number} value={number}>
+              Set {number}
+            </option>
           ))}
         </select>
       </label>

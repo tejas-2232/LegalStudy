@@ -90,6 +90,61 @@ const answers: Record<string, readonly [string, string, string, string]> = {
     "An unrestricted right to build on protected land.",
     "A right to prevent any industrial activity regardless of its effects.",
   ],
+  "L101-04": [
+    "A good-faith mistake of fact about circumstances that legally require the act.",
+    "A mistake about what the law requires, even when the facts are known.",
+    "Any mistake made honestly, including ignorance of the law.",
+    "A mistake of fact qualifies only if the act caused no harm.",
+  ],
+  "L101-05": [
+    "It is not an offence.",
+    "It is an offence, but the sentence is always reduced.",
+    "It is excused only if the person acting is a police officer.",
+    "It is an offence unless the other person agreed to the act.",
+  ],
+  "L102-04": [
+    "Two, apart from the priest.",
+    "One, apart from the priest.",
+    "Three, apart from the priest.",
+    "None, if the priest officiates.",
+  ],
+  "L102-05": [
+    "The Magistrate.",
+    "The husband alone.",
+    "The marriage registrar.",
+    "The police officer investigating the complaint.",
+  ],
+  "L103-04": [
+    "Article 19(2).",
+    "Article 19(3).",
+    "Article 19(5).",
+    "Article 19(6).",
+  ],
+  "L103-05": ["Article 23.", "Article 21A.", "Article 24.", "Article 29."],
+  "L104-04": [
+    "No. Consent caused by undue influence is not free.",
+    "Yes, as long as the agreement is in writing.",
+    "Yes, because section 14 applies only to fraud.",
+    "Yes, if both parties are legally competent to contract.",
+  ],
+  "L104-05": [
+    "The contract to do the act becomes void when the act becomes unlawful.",
+    "The parties must perform because the act was lawful when they contracted.",
+    "The contract is treated as unlawful from the day it was made.",
+    "The contract is enforceable unless both parties agree to cancel it.",
+  ],
+  "L105-04": [
+    "Yes, if the concentration may be or tends to be injurious to the environment.",
+    "Yes, but only if it produces visible smoke.",
+    "No. The definition covers solids and liquids only.",
+    "No. It covers gases only after they become liquids.",
+  ],
+  "L105-05": [
+    "The Central Pollution Control Board.",
+    "A municipal corporation.",
+    "The National Green Tribunal.",
+    "The National Biodiversity Authority.",
+  ],
 };
 
 export function choicesFor(cardId: string, index: number) {

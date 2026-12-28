@@ -6,10 +6,15 @@ import { exportBackup, inspectBackup, restoreBackup } from "./backup";
 import { db } from "./library";
 import { dueAt, recordReview } from "./reviews";
 
-test("all five papers have three complete cards with unique IDs", () => {
-  expect(new Set(cards.map((card) => card.id)).size).toBe(15);
+test("both sets contain complete cards with unique IDs across all five papers", () => {
+  expect(new Set(cards.map((card) => card.id)).size).toBe(25);
   for (const subject of subjects) {
-    expect(cards.filter((card) => card.subject === subject)).toHaveLength(3);
+    expect(
+      cards.filter((card) => card.subject === subject && card.set === 1),
+    ).toHaveLength(3);
+    expect(
+      cards.filter((card) => card.subject === subject && card.set === 2),
+    ).toHaveLength(2);
   }
   for (const card of cards) {
     expect(card.choices).toHaveLength(4);
