@@ -33,3 +33,13 @@ The build adds only the configured Supabase origin to the browser connection pol
 4. Test offline reopen on the target browser. A linked workspace needs a usable cached session. If the session has expired or was cleared, connect to the internet and sign in again.
 
 Linking applies within the app. Browser storage is still accessible to someone with access to the same unlocked browser profile or its developer tools. Use separate device profiles for separate people. There is no upload or sync of study content.
+
+## If the signed-in account is missing in Supabase
+
+Check **Authentication → Users** in the Supabase project whose URL is set in Netlify. On successful sign-in, Supabase creates the user on the first completed login and reuses that user on later logins. Follow the project's **Authentication → Logs** if the browser returns without a signed-in email in Settings.
+
+- Confirm the latest Netlify production build includes both `VITE_SUPABASE_*` variables. Updating environment variables requires a new deploy.
+- Confirm the Google provider is enabled in that project. Match the callback URI in Google Cloud to the exact callback shown by Supabase and add the actual Lawloop URL to the Supabase redirect allowlist.
+- If the Google OAuth app is in Testing, add the actual Google email as a test user. Note any error shown by Google or Lawloop when the sign-in returns.
+
+A GitHub connection in Supabase is optional. Netlify already uses GitHub to build the app. Study tables are separate from authentication and are populated by the [online library setup](cloud-library.md).

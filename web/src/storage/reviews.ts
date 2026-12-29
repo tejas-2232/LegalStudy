@@ -1,3 +1,4 @@
+import { onlineLibrary } from "./cloud";
 import { createEmptyCard, fsrs, Rating, type Grade } from "ts-fsrs";
 import { db, LibraryError } from "./library";
 
@@ -35,16 +36,31 @@ export async function recordReview(
   previousCount: number,
   at: number,
 ) {
-  return db.transaction("rw", db.reviews, async () => {
-    const history = await db.reviews.where("cardId").equals(cardId).toArray();
+  function next(history: Review[]) {
     if (history.length !== previousCount || dueAt(history) > at) {
       throw new LibraryError(
         "This card’s schedule changed. Open it again to continue.",
       );
     }
     const review = { id: crypto.randomUUID(), cardId, at, rating };
-    const nextDue = dueAt([...history, review]);
+    return { review, due: dueAt([...history, review]) };
+  }
+  const cloud = onlineLibrary();
+  if (cloud)
+    return cloud.edit((data) => {
+      const { review, due } = next(
+        data
+          .list("review")
+          .map(({ row }) => row)
+          .filter((row) => row.cardId === cardId),
+      );
+      data.put({ kind: "review", row: review });
+      return due;
+    });
+  return db.transaction("rw", db.reviews, async () => {
+    const history = await db.reviews.where("cardId").equals(cardId).toArray();
+    const { review, due } = next(history);
     await db.reviews.add(review);
-    return nextDue;
+    return due;
   });
 }

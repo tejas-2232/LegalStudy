@@ -2,6 +2,8 @@ import { createClient, type Session } from "@supabase/supabase-js";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, linkLocalLibrary } from "../../storage/library";
+import { cloudEnabled } from "../../storage/cloud";
+import { CloudAccount } from "./CloudAccount";
 import { supabaseOrigin } from "./settings";
 
 const origin = supabaseOrigin(import.meta.env.VITE_SUPABASE_URL);
@@ -39,6 +41,7 @@ export function AccountGate({
   const [notice, setNotice] = useState("");
   const [confirmAccount, setConfirmAccount] = useState<string>();
   const ownership = useLiveQuery(async () => {
+    if (cloudEnabled) return {};
     try {
       return { owner: (await db.ownership.get("library"))?.account };
     } catch {
@@ -129,22 +132,12 @@ export function AccountGate({
     }
   }
 
-  if (!ownership || session === undefined)
+  if ((!cloudEnabled && !ownership) || session === undefined)
     return (
       <main className="shell">
         <p role="status">Opening your library…</p>
       </main>
     );
-  if (ownership.unavailable)
-    return (
-      <main className="shell">
-        <p role="alert">
-          Browser storage is unavailable. Check your site data permissions and
-          reload.
-        </p>
-      </main>
-    );
-
   const controls = (
     <>
       {notice && <p role="alert">{notice}</p>}
@@ -164,6 +157,42 @@ export function AccountGate({
       )}
     </>
   );
+
+  if (cloudEnabled) {
+    if (!client || !session || !account) {
+      return (
+        <main className="shell">
+          <section className="hero">
+            <h1>Welcome to Lawloop</h1>
+            <p>Open your study library on your phone or laptop with Google.</p>
+            {controls}
+          </section>
+        </main>
+      );
+    }
+    return (
+      <CloudAccount
+        key={account}
+        client={client}
+        user={session.user.id}
+        account={account}
+        email={session.user.email ?? "your Google account"}
+        controls={controls}
+      >
+        {children}
+      </CloudAccount>
+    );
+  }
+
+  if (ownership?.unavailable)
+    return (
+      <main className="shell">
+        <p role="alert">
+          Browser storage is unavailable. Check your site data permissions and
+          reload.
+        </p>
+      </main>
+    );
 
   if (locked)
     return (
@@ -193,7 +222,7 @@ export function AccountGate({
           </p>
           {controls}
           {account &&
-            (ownership.owner === account ? (
+            (ownership?.owner === account ? (
               <p role="status">Local library linked.</p>
             ) : confirmAccount === account ? (
               <>

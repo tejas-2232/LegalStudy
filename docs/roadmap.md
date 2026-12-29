@@ -81,3 +81,9 @@ After MVP, decide separately on verified syllabus packs, authenticated backup an
 **Before remote features** — Netlify is selected. Confirm the site, cost cap and deployment permissions before publishing. Separately decide identity method, recovery, sync scope, deletion policy and conflict rules. Approve AI provider, billing, permitted inputs, retention, evaluation thresholds and source licenses before an AI pilot. No expenditure is authorized.
 
 **Engineering risks** — Browser installation and storage differ across platforms. Keep tab use functional and test restoration on real devices. PDF text order can be inaccurate. Keep the original page accessible. Scheduler upgrades can shift dates. Version fixtures and migrate explicitly. A new service worker can encounter old data. Test upgrades with two open tabs.
+
+## Online library pilot
+
+This milestone adds Google sign-in on the home page in cloud mode, private Supabase Storage and database rules, a one-time library transfer and verification from a second browser. Scope includes PDFs and text, voice notes, subjects, positions, personal flashcards and review history. Enabling production for the pilot requires applying the migration, setting the Netlify build flag and checking the live Google project. Removing existing local copies, offline access and multi-library merging are separate decisions. [Setup and verification](cloud-library.md).
+
+Local evidence includes 12 unit tests, 14 existing Chromium tests, a two-profile Chromium transfer test with simulated Supabase endpoints, and PostgreSQL 17 tests for anonymous and cross-account access, conflicting writes, missing files and second-browser verification. The production build passed in both modes. Live OAuth, hosted Supabase Storage and the physical phone and laptop still need pilot verification.

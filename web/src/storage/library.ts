@@ -1,3 +1,4 @@
+import { CloudError, digestBytes, onlineLibrary, textBody } from "./cloud";
 import Dexie, { type EntityTable } from "dexie";
 
 export interface Subject {
@@ -62,13 +63,32 @@ export async function linkLocalLibrary(account: string) {
 
 export class LibraryError extends Error {}
 export function message(err: unknown) {
-  if (err instanceof LibraryError) return err.message;
+  if (err instanceof LibraryError || err instanceof CloudError)
+    return err.message;
   if (err instanceof Error && err.name === "QuotaExceededError")
     return "Storage is full. Free some space and try again.";
   return "Could not use browser storage. Check your site data permissions and free space.";
 }
 
 export async function loadLibrary() {
+  const cloud = onlineLibrary();
+  if (cloud) {
+    const data = await cloud.view();
+    return {
+      subjects: data
+        .list("subject")
+        .map(({ row }) => row)
+        .sort((a, b) => a.key.localeCompare(b.key)),
+      materials: data
+        .list("document")
+        .map(({ row }) => row)
+        .sort((a, b) => b.created - a.created),
+      positions: data
+        .list("position")
+        .map(({ row }) => row)
+        .sort((a, b) => b.opened - a.opened),
+    };
+  }
   return db.transaction(
     "r",
     db.subjects,
@@ -91,8 +111,25 @@ export async function saveSubject(
 ) {
   const name = input.trim().replace(/\s+/g, " ");
   if (!name) throw new LibraryError("Enter a subject name.");
+  const row = { id, name, key: name.normalize().toLowerCase() };
+  const cloud = onlineLibrary();
+  if (cloud) {
+    await cloud.edit((data) => {
+      if (
+        data
+          .list("subject")
+          .some(
+            ({ row: existing }) =>
+              existing.id !== id && existing.key === row.key,
+          )
+      )
+        throw new LibraryError("This subject already exists.");
+      data.put({ kind: "subject", row });
+    });
+    return id;
+  }
   try {
-    await db.subjects.put({ id, name, key: name.normalize().toLowerCase() });
+    await db.subjects.put(row);
   } catch (e) {
     if (e instanceof Error && e.name === "ConstraintError")
       throw new LibraryError("This subject already exists.");
@@ -101,6 +138,22 @@ export async function saveSubject(
   return id;
 }
 export async function removeSubject(id: string) {
+  const cloud = onlineLibrary();
+  if (cloud)
+    return cloud.edit((data) => {
+      for (const { row } of data.list("note")) {
+        if (row.subjectId === id)
+          data.put({
+            kind: "note",
+            row: { ...row, subjectId: "", revision: row.revision + 1 },
+          });
+      }
+      for (const item of data.list("document")) {
+        if (item.row.subjectId === id)
+          data.put({ ...item, row: { ...item.row, subjectId: "" } });
+      }
+      data.remove("subject", id);
+    });
   await db.transaction("rw", db.subjects, db.materials, db.notes, async () => {
     await db.notes
       .where("subjectId")
@@ -118,6 +171,17 @@ async function checkSubject(id: string) {
     throw new LibraryError("Subject removed. Please select another subject.");
 }
 export async function move(id: string, subjectId: string) {
+  const cloud = onlineLibrary();
+  if (cloud)
+    return cloud.edit((data) => {
+      if (subjectId && !data.get("subject", subjectId))
+        throw new LibraryError(
+          "Subject removed. Please select another subject.",
+        );
+      const current = data.get("document", id);
+      if (!current) throw new LibraryError("This document was removed.");
+      data.put({ ...current, row: { ...current.row, subjectId } });
+    });
   await db.transaction("rw", db.subjects, db.materials, async () => {
     await checkSubject(subjectId);
     await db.materials.update(id, { subjectId });
@@ -130,6 +194,7 @@ export async function addMaterial(
   subjectId: string,
   source: string | File,
 ) {
+  const cloud = onlineLibrary();
   if (!title.trim()) throw new LibraryError("Enter a title.");
   const text = typeof source === "string";
   const blob = text ? new Blob([source.trim()]) : source;
@@ -138,10 +203,7 @@ export async function addMaterial(
   if (blob.size > 20 * MB)
     throw new LibraryError("Choose a file smaller than 20 MB.");
   const data = await blob.arrayBuffer();
-  const hash = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", data)),
-    (byte) => byte.toString(16).padStart(2, "0"),
-  ).join("");
+  const hash = await digestBytes(data);
   const content = text
     ? source
         .trim()
@@ -163,37 +225,87 @@ export async function addMaterial(
     count = await inspectPdf(data);
   }
   const id = crypto.randomUUID();
-  await db.transaction("rw", db.subjects, db.materials, db.bodies, async () => {
-    await checkSubject(subjectId);
-    const duplicate = await db.materials.where("hash").equals(hash).first();
+  const row: Material = {
+    id,
+    title: title.trim(),
+    subjectId,
+    kind: text ? "Text" : "PDF",
+    count,
+    hash,
+    bytes: blob.size,
+    created: Date.now(),
+  };
+  function checkMaterials(materials: Material[]) {
+    const duplicate = materials.find((item) => item.hash === hash);
     if (duplicate)
       throw new LibraryError(
         "Already in your library as “" + duplicate.title + "”.",
       );
-    const used = (await db.materials.toArray()).reduce(
-      (total, item) => total + item.bytes,
-      0,
-    );
+    const used = materials.reduce((total, item) => total + item.bytes, 0);
     if (used + blob.size > 100 * MB)
       throw new LibraryError(
         "Library limit of 100 MB reached. Remove a document before trying again.",
       );
-    await db.materials.add({
-      id,
-      title: title.trim(),
-      subjectId,
-      kind: text ? "Text" : "PDF",
-      count,
-      hash,
-      bytes: blob.size,
-      created: Date.now(),
+  }
+  if (cloud) {
+    await cloud.edit(async (data) => {
+      if (subjectId && !data.get("subject", subjectId))
+        throw new LibraryError(
+          "Subject removed. Please select another subject.",
+        );
+      checkMaterials(data.list("document").map((item) => item.row));
+      const entry = { kind: "document" as const, row };
+      const body = Array.isArray(content)
+        ? textBody(content)
+        : new Blob([blob], { type: "application/pdf" });
+      data.put(entry, await cloud.upload(entry, body));
     });
-    await db.bodies.add({ id, content });
-  });
+  } else {
+    await db.transaction(
+      "rw",
+      db.subjects,
+      db.materials,
+      db.bodies,
+      async () => {
+        await checkSubject(subjectId);
+        checkMaterials(await db.materials.toArray());
+        await db.materials.add(row);
+        await db.bodies.add({ id, content });
+      },
+    );
+  }
   return id;
 }
-export const getBody = (id: string) => db.bodies.get(id);
+export async function getBody(id: string): Promise<Body | undefined> {
+  const cloud = onlineLibrary();
+  if (!cloud) return db.bodies.get(id);
+  const record = (await cloud.view()).record("document", id);
+  if (!record?.path || record.entry.kind !== "document") return;
+  const file = await cloud.download(record.path);
+  if (record.entry.row.kind === "PDF") return { id, content: file };
+  const paragraphs: unknown = JSON.parse(await file.text());
+  if (
+    !Array.isArray(paragraphs) ||
+    paragraphs.some((value) => typeof value !== "string")
+  )
+    throw new LibraryError("This reading could not be opened.");
+  return { id, content: paragraphs };
+}
+
 export async function removeMaterial(id: string) {
+  const cloud = onlineLibrary();
+  if (cloud)
+    return cloud.edit((data) => {
+      for (const { row } of data.list("note")) {
+        if (row.source?.id === id)
+          data.put({
+            kind: "note",
+            row: { ...row, source: undefined, revision: row.revision + 1 },
+          });
+      }
+      data.remove("document", id);
+      data.remove("position", id);
+    });
   await db.transaction(
     "rw",
     db.materials,
@@ -215,6 +327,12 @@ export async function removeMaterial(id: string) {
   );
 }
 export async function remember(id: string, at: number, guide = false) {
+  const cloud = onlineLibrary();
+  if (cloud)
+    return cloud.edit((data) => {
+      if (guide || data.get("document", id))
+        data.put({ kind: "position", row: { id, at, opened: Date.now() } });
+    });
   await db.transaction("rw", db.materials, db.positions, async () => {
     if (!guide && !(await db.materials.get(id))) return;
     await db.positions.put({ id, at, opened: Date.now() });

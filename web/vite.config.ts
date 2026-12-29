@@ -8,9 +8,10 @@ import { supabaseOrigin } from "./src/features/account/settings.ts";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
   const origin = supabaseOrigin(env.VITE_SUPABASE_URL);
+  const online = env.VITE_LAWLOOP_CLOUD_LIBRARY === "true";
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (
-    (env.VITE_SUPABASE_URL || key) &&
+    (env.VITE_SUPABASE_URL || key || online) &&
     (!origin || !key?.startsWith("sb_publishable_"))
   ) {
     throw new Error(
@@ -104,23 +105,25 @@ export default defineConfig(({ mode }) => {
         workbox: {
           clientsClaim: true,
           globIgnores: ["speech-v1/**"],
-          runtimeCaching: [
-            {
-              urlPattern: ({ url, sameOrigin }) =>
-                sameOrigin && url.pathname.startsWith("/speech-v1/"),
-              handler: "CacheFirst",
-              options: {
-                cacheName: "legalstudy-speech-v1",
-                cacheableResponse: { statuses: [200] },
-              },
-            },
-          ],
-          globPatterns: [
-            "**/*.{html,css,js,mjs,woff2,png,webp,webmanifest}",
-            "pdf/**/*",
-          ],
+          skipWaiting: online,
+          runtimeCaching: online
+            ? []
+            : [
+                {
+                  urlPattern: ({ url, sameOrigin }) =>
+                    sameOrigin && url.pathname.startsWith("/speech-v1/"),
+                  handler: "CacheFirst",
+                  options: {
+                    cacheName: "legalstudy-speech-v1",
+                    cacheableResponse: { statuses: [200] },
+                  },
+                },
+              ],
+          globPatterns: online
+            ? []
+            : ["**/*.{html,css,js,mjs,woff2,png,webp,webmanifest}", "pdf/**/*"],
           maximumFileSizeToCacheInBytes: 5000000,
-          navigateFallback: "index.html",
+          navigateFallback: online ? null : "index.html",
         },
       }),
     ],
