@@ -685,6 +685,9 @@ canvas {
     gap: 6px;
     min-height: 48px;
   }
+  .welcomeActions .primary {
+    width: 100%;
+  }
   .actions a svg {
     display: none;
   }

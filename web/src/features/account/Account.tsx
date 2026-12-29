@@ -33,7 +33,7 @@ async function completeSignIn() {
 export function AccountGate({
   children,
 }: {
-  children: (account: ReactNode) => ReactNode;
+  children: (account: ReactNode, signInAction?: ReactNode) => ReactNode;
 }) {
   const [session, setSession] = useState<Session | null | undefined>(
     client ? undefined : null,
@@ -139,6 +139,12 @@ export function AccountGate({
         <p role="status">Opening your library…</p>
       </main>
     );
+  const signInAction =
+    client && !session ? (
+      <button className="primary" disabled={busy} onClick={signIn}>
+        Continue with Google
+      </button>
+    ) : undefined;
   const controls = (
     <>
       {notice && <p role="alert">{notice}</p>}
@@ -152,9 +158,7 @@ export function AccountGate({
           </button>
         </>
       ) : (
-        <button className="primary" disabled={busy} onClick={signIn}>
-          Continue with Google
-        </button>
+        signInAction
       )}
     </>
   );
@@ -232,6 +236,7 @@ export function AccountGate({
               </button>
             ))}
         </section>,
+        signInAction,
       )}
     </>
   );

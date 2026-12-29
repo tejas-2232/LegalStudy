@@ -45,7 +45,15 @@ const links = [
   { path: "/features", label: "Features", icon: Compass },
 ];
 
-function Today({ data, open }: { data: Library; open: () => void }) {
+function Today({
+  data,
+  open,
+  signInAction,
+}: {
+  data: Library;
+  open: () => void;
+  signInAction?: ReactNode;
+}) {
   const online = useOnlineStudy();
   const now = new Date();
   const hour = now.getHours();
@@ -72,10 +80,16 @@ function Today({ data, open }: { data: Library; open: () => void }) {
         <p>
           {recent
             ? "Pick up where you left off."
-            : "Add a PDF or paste text to start your study library."}
+            : signInAction
+              ? "Read PDFs, record voice notes, and practise with flashcards."
+              : "Add a PDF or paste text to start your study library."}
         </p>
-        <div className="actions">
-          <AddButton open={open} />
+        <div className={signInAction ? "actions welcomeActions" : "actions"}>
+          {signInAction}
+          <AddButton
+            open={open}
+            variant={signInAction ? "secondary" : "primary"}
+          />
           <a className="secondary" href="#/library">
             <LibraryBig size={21} />
             Open library
@@ -126,7 +140,13 @@ function Today({ data, open }: { data: Library; open: () => void }) {
   );
 }
 
-function App({ account }: { account: ReactNode }) {
+function App({
+  account,
+  signInAction,
+}: {
+  account: ReactNode;
+  signInAction?: ReactNode;
+}) {
   const online = useOnlineStudy();
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
   const [back, setBack] = useState("#/");
@@ -292,7 +312,7 @@ function App({ account }: { account: ReactNode }) {
             setQuery={setQuery}
           />
         ) : (
-          <Today data={data} open={open} />
+          <Today data={data} open={open} signInAction={signInAction} />
         )}
       </main>
       {modal === "add" && data && (
@@ -360,5 +380,9 @@ function App({ account }: { account: ReactNode }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <AccountGate>{(account) => <App account={account} />}</AccountGate>,
+  <AccountGate>
+    {(account, signInAction) => (
+      <App account={account} signInAction={signInAction} />
+    )}
+  </AccountGate>,
 );
