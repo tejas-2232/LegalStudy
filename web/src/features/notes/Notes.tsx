@@ -9,9 +9,10 @@ import {
   BookOpen,
   AudioLines,
 } from "lucide-react";
+import { CardComposer } from "../flashcards/CardComposer";
 import { English } from "./English";
 import { Dialog } from "../../ui/Dialog";
-import { message, type Subject, type Library } from "../../storage/library";
+import { db, message, type Subject, type Library } from "../../storage/library";
 import {
   saveDraft,
   saveNote,
@@ -106,6 +107,7 @@ function Editor({
   const [note, setNote] = useState(session.note);
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [makingCard, setMakingCard] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   function canLeave() {
@@ -134,6 +136,27 @@ function Editor({
       setBusy(false);
     }
   }
+  if (makingCard) {
+    const original = session.note;
+    const english =
+      original.english ||
+      (original.language === "en-IN" ? original.transcript : "");
+    return (
+      <CardComposer
+        close={() => setMakingCard(false)}
+        origin={{
+          source: original.source,
+          note: { id: original.id, title: original.title },
+          subject:
+            subjects.find((subject) => subject.id === original.subjectId)
+              ?.name ?? "Personal study",
+          excerpt: (english || original.transcript).slice(0, 1500),
+          initialAnswer: english.length <= 500 ? english : "",
+          language: original.language,
+        }}
+      />
+    );
+  }
   return (
     <Dialog
       title={
@@ -155,6 +178,11 @@ function Editor({
             {warning && <p role="alert">{warning}</p>}
             {note.draft && <small>Audio saved as a draft in Notes.</small>}
             <AudioPlayer audio={session.audio} title={session.note.title} />
+            {!note.draft && !reviewing && (
+              <button disabled={busy} onClick={() => setMakingCard(true)}>
+                Make flashcard from saved note
+              </button>
+            )}
             {note.source && (
               <a
                 href={"#/read/" + note.source.id + "/" + note.source.at}
@@ -459,7 +487,13 @@ export function RecordButton(
   );
 }
 
-export function Notes({ data }: { data: Library }) {
+export function Notes({
+  data,
+  initialNote,
+}: {
+  data: Library;
+  initialNote?: string;
+}) {
   const [language, setLanguage] = useState(languagePreference);
   const [captions, setCaptions] = useState(false);
   const [query, setQuery] = useState("");
@@ -473,6 +507,22 @@ export function Notes({ data }: { data: Library }) {
       return message(err);
     }
   }, []);
+  useEffect(() => {
+    if (!initialNote) return;
+    let mounted = true;
+    void Promise.all([db.notes.get(initialNote), getRecording(initialNote)])
+      .then(([note, recording]) => {
+        if (!mounted) return;
+        if (note && recording) setSession({ note, audio: recording.audio });
+        else setError("The original voice note is unavailable.");
+      })
+      .catch((err) => {
+        if (mounted) setError(message(err));
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [initialNote]);
   const visible = Array.isArray(result)
     ? result.filter(
         (n) =>

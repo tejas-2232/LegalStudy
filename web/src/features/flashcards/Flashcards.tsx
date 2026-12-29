@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, message } from "../../storage/library";
+import { db, message, type Library } from "../../storage/library";
 import {
   dueAt,
   ratings,
   recordReview,
   type Review,
 } from "../../storage/reviews";
+import {
+  personalChoices,
+  type PersonalCard,
+} from "../../storage/personalCards";
+import { guides } from "../library/guides";
 import { cards, sets, subjects } from "./deck";
 import "./flashcards.css";
 
@@ -15,7 +20,26 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 
-export default function Flashcards() {
+type DeckCard = Omit<(typeof cards)[number], "set"> & {
+  set: number | "personal";
+  personal?: PersonalCard;
+};
+
+function personalDeckCard(card: PersonalCard): DeckCard {
+  return {
+    id: card.id,
+    set: "personal",
+    topic: "My cards",
+    subject: card.subject,
+    question: card.question,
+    choices: personalChoices(card),
+    answer: "",
+    citation: "",
+    personal: card,
+  };
+}
+
+export default function Flashcards({ data }: { data: Library }) {
   const [set, setSet] = useState("");
   const [subject, setSubject] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -35,9 +59,14 @@ export default function Flashcards() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const reviews = useLiveQuery(async () => {
+  const stored = useLiveQuery(async () => {
     try {
-      return await db.reviews.toArray();
+      const [reviews, personalCards, noteIds] = await Promise.all([
+        db.reviews.toArray(),
+        db.personalCards.toArray(),
+        db.notes.toCollection().primaryKeys(),
+      ]);
+      return { reviews, personalCards, noteIds };
     } catch (err) {
       return message(err);
     }
@@ -66,8 +95,16 @@ export default function Flashcards() {
     }
   }, [active, practice]);
 
-  if (!reviews) return <p role="status">Opening flashcards…</p>;
-  if (typeof reviews === "string") return <p role="alert">{reviews}</p>;
+  if (!stored) return <p role="status">Opening flashcards…</p>;
+  if (typeof stored === "string") return <p role="alert">{stored}</p>;
+  const { reviews, personalCards, noteIds } = stored;
+  const allCards: DeckCard[] = [
+    ...cards,
+    ...personalCards.map(personalDeckCard),
+  ];
+  const subjectOptions = [
+    ...new Set([...subjects, ...personalCards.map((card) => card.subject)]),
+  ];
 
   const byCard = new Map<string, Review[]>();
   for (const review of reviews) {
@@ -75,7 +112,7 @@ export default function Flashcards() {
     if (history) history.push(review);
     else byCard.set(review.cardId, [review]);
   }
-  const deck = cards.filter(
+  const deck = allCards.filter(
     (card) =>
       (!subject || card.subject === subject) &&
       (!set || String(card.set) === set),
@@ -87,7 +124,7 @@ export default function Flashcards() {
     }))
     .sort((a, b) => a.due - b.due);
   const due = scheduled.filter((item) => item.due <= now);
-  const card = cards.find((card) => card.id === (practiceId ?? active?.id));
+  const card = allCards.find((card) => card.id === (practiceId ?? active?.id));
   const correct = card?.choices.find((choice) => choice.correct);
 
   function resetAnswer() {
@@ -178,7 +215,7 @@ export default function Flashcards() {
           }}
         >
           <option value="">All subjects</option>
-          {subjects.map((name) => (
+          {subjectOptions.map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
@@ -194,6 +231,7 @@ export default function Flashcards() {
           }}
         >
           <option value="">All sets</option>
+          <option value="personal">My cards</option>
           {sets.map((number) => (
             <option key={number} value={number}>
               Set {number}
@@ -262,10 +300,19 @@ export default function Flashcards() {
                 <p>
                   <strong>Correct answer</strong> · {correct?.text}
                 </p>
-                <p>{card.answer}</p>
-                <p>
-                  <strong>Legal source</strong> · {card.citation}
-                </p>
+                {card.answer && <p>{card.answer}</p>}
+                {card.citation && (
+                  <p>
+                    <strong>Legal source</strong> · {card.citation}
+                  </p>
+                )}
+                {card.personal && (
+                  <PersonalSources
+                    card={card.personal}
+                    data={data}
+                    noteIds={noteIds}
+                  />
+                )}
               </div>
               {practice ? (
                 <button className="primary" onClick={advancePractice}>
@@ -344,9 +391,53 @@ export default function Flashcards() {
             ? "All caught up. Next review " +
               dateTime.format(scheduled[0].due) +
               "."
-            : "No cards in this subject."}
+            : set === "personal"
+              ? "No personal cards here yet. Make one from a saved voice note or reading."
+              : "No cards in this subject."}
         </p>
       )}
     </section>
+  );
+}
+
+function PersonalSources({
+  card,
+  data,
+  noteIds,
+}: {
+  card: PersonalCard;
+  data: Library;
+  noteIds: string[];
+}) {
+  const { source, note } = card;
+  const readingAvailable =
+    source &&
+    [...data.materials, ...guides].some((item) => item.id === source.id);
+  return (
+    <div className="cardField">
+      {source &&
+        (readingAvailable ? (
+          <a href={`#/read/${source.id}/${source.at}`}>
+            Open source · {source.title} · {source.unit} {source.at}
+          </a>
+        ) : (
+          <p>
+            Original reading unavailable · {source.title} · {source.unit}{" "}
+            {source.at}
+          </p>
+        ))}
+      {note &&
+        (noteIds.includes(note.id) ? (
+          <a href={`#/notes/${note.id}`}>Open voice note · {note.title}</a>
+        ) : (
+          <p>Original voice note unavailable · {note.title}</p>
+        ))}
+      {card.excerpt && (
+        <details>
+          <summary>Saved source excerpt</summary>
+          <p>{card.excerpt}</p>
+        </details>
+      )}
+    </div>
   );
 }

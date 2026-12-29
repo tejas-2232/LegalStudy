@@ -14,6 +14,7 @@ import {
   type Subject,
 } from "../../storage/library";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { CardComposer, type CardOrigin } from "../flashcards/CardComposer";
 import { RecordButton } from "../notes/Notes";
 import { guides } from "./guides";
 
@@ -123,6 +124,8 @@ export function Reader({
   const [lines, setLines] = useState<string[]>(guide ? item.steps : []);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+  const [composer, setComposer] = useState<CardOrigin>();
+  const [openingCard, setOpeningCard] = useState(false);
   const article = useRef<HTMLElement>(null);
   const id = item.id;
 
@@ -190,11 +193,47 @@ export function Reader({
     setAt(next);
   }
   const unit = pdf ? "Page" : "Paragraph";
+  async function makeCard() {
+    setOpeningCard(true);
+    const source = { id, title: item.title, at, unit } as const;
+    let excerpt = lines[at - 1] ?? "";
+    try {
+      if (doc) {
+        const content = await (await doc.getPage(at)).getTextContent();
+        excerpt = content.items
+          .map((value) => ("str" in value ? value.str : ""))
+          .join(" ")
+          .trim();
+      }
+    } catch {
+      // Scans and pages without readable text still support dictation.
+    } finally {
+      setOpeningCard(false);
+    }
+    setComposer({
+      source,
+      excerpt: excerpt.slice(0, 1500),
+      subject:
+        (!guide &&
+          subjects.find((subject) => subject.id === item.subjectId)?.name) ||
+        "Personal study",
+    });
+  }
+
   return (
     <section className="reader">
+      {composer && (
+        <CardComposer origin={composer} close={() => setComposer(undefined)} />
+      )}
       <a className="link" href={back}>
         <ArrowLeft size={20} /> Back to{" "}
-        {back === "#/" ? "Today" : back === "#/notes" ? "Notes" : "Library"}
+        {back === "#/"
+          ? "Today"
+          : back === "#/notes"
+            ? "Notes"
+            : back === "#/flashcards"
+              ? "Flashcards"
+              : "Library"}
       </a>
       <h1>{item.title}</h1>
       {error ? (
@@ -255,6 +294,9 @@ export function Reader({
               source={{ id, title: item.title, at, unit }}
               subjectId={guide ? "" : item.subjectId}
             />
+            <button disabled={openingCard} onClick={() => void makeCard()}>
+              {openingCard ? "Opening flashcard…" : "Make flashcard"}
+            </button>
           </div>
           <small role="status">{saved}</small>
           {doc ? (

@@ -22,6 +22,8 @@ export interface Position {
 }
 type Body = { id: string; content: Blob | string[] };
 export const db = new Dexie("LegalStudy") as Dexie & {
+  personalCards: EntityTable<import("./personalCards").PersonalCard, "id">;
+  cardDrafts: EntityTable<{ id: string; fields: string[] }, "id">;
   reviews: EntityTable<import("./reviews").Review, "id">;
   notes: EntityTable<import("./notes").Note, "id">;
   recordings: EntityTable<import("./notes").Recording, "id">;
@@ -43,6 +45,8 @@ db.version(2).stores({
 });
 
 db.version(4).stores({ reviews: "id,cardId" });
+
+db.version(5).stores({ personalCards: "id", cardDrafts: "id" });
 
 export class LibraryError extends Error {}
 export function message(err: unknown) {
