@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, linkLocalLibrary } from "../../storage/library";
 import { cloudEnabled } from "../../storage/cloud";
+import { AccountWelcome } from "./AccountWelcome";
 import { CloudAccount } from "./CloudAccount";
 import { supabaseOrigin } from "./settings";
 
@@ -160,15 +161,7 @@ export function AccountGate({
 
   if (cloudEnabled) {
     if (!client || !session || !account) {
-      return (
-        <main className="shell">
-          <section className="hero">
-            <h1>Welcome to Lawloop</h1>
-            <p>Open your study library on your phone or laptop with Google.</p>
-            {controls}
-          </section>
-        </main>
-      );
+      return <AccountWelcome online>{controls}</AccountWelcome>;
     }
     return (
       <CloudAccount
@@ -194,17 +187,7 @@ export function AccountGate({
       </main>
     );
 
-  if (locked)
-    return (
-      <main className="shell">
-        <h1>Local library locked</h1>
-        <p>
-          Sign in with the Google account linked to this browser’s library to
-          reopen it.
-        </p>
-        {controls}
-      </main>
-    );
+  if (locked) return <AccountWelcome online={false}>{controls}</AccountWelcome>;
 
   return (
     <>

@@ -1,0 +1,120 @@
+.accountWelcome {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(16px, 4vw, 56px);
+  background:
+    radial-gradient(ellipse at 88% 10%, #e4eee7, transparent 57%), #f6f4ed;
+}
+
+.accountWelcomeCard {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  border: 1px solid #d8ded3;
+  border-radius: 26px;
+  background: #fffefa;
+  box-shadow: 0 24px 64px #17383017;
+}
+
+.accountWelcomeContent {
+  min-width: 0;
+  padding: clamp(28px, 5vw, 64px);
+}
+
+.accountWelcomeBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(28px, 4.4vw, 56px);
+  color: #09594f;
+  font: 660 1.6rem/1.15 var(--serif);
+  letter-spacing: -0.04em;
+}
+
+.accountWelcomeMark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 14px;
+  background: #e7f0e8;
+}
+
+.accountWelcome h1 {
+  color: #173830;
+  font-size: clamp(2.3rem, 4.8vw, 3.75rem);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+
+.accountWelcomeIntro {
+  margin-top: 16px;
+  max-width: 35ch;
+  font-size: 1.13rem;
+  line-height: 1.55;
+}
+
+.accountWelcomeActions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.accountWelcomeActions .primary {
+  min-height: 56px;
+  padding-inline: 24px;
+  border-radius: 12px;
+  font-size: 1.08rem;
+}
+
+.accountWelcomeNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e3e8de;
+  color: #36594f;
+  font-size: 0.96rem;
+}
+
+.accountWelcomeNote svg {
+  margin-top: 3px;
+}
+
+.accountWelcomeArt {
+  min-height: 100%;
+  border-radius: 0 25px 25px 0;
+  background: #f7ecce url(/court.webp) 86% center / cover no-repeat;
+}
+
+@media (max-width: 720px) {
+  .accountWelcome {
+    align-items: start;
+  }
+
+  .accountWelcomeCard {
+    max-width: 520px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 20px;
+  }
+
+  .accountWelcomeContent {
+    padding: clamp(20px, 6vw, 36px);
+  }
+
+  .accountWelcomeActions .primary {
+    width: 100%;
+  }
+
+  .accountWelcomeArt {
+    min-height: clamp(144px, 44vw, 198px);
+    border-radius: 0 0 19px 19px;
+    background-position: 84% 54%;
+  }
+}
