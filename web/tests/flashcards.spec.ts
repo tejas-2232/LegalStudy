@@ -10,6 +10,9 @@ test("review a syllabus flashcard by subject and reopen offline", async ({
   await context.setOffline(true);
   await page.getByRole("link", { name: "Flashcards" }).click();
   await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 1" });
+  await page
     .getByRole("combobox", { name: "Subject", exact: true })
     .selectOption("Law of Contract");
   await expect(page.getByText("3 due · 0 of 3 studied")).toBeVisible();
@@ -40,6 +43,9 @@ test("review a syllabus flashcard by subject and reopen offline", async ({
   ).toBeVisible();
   await page.reload();
   await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 1" });
+  await page
     .getByRole("combobox", { name: "Subject", exact: true })
     .selectOption("Law of Contract");
   await expect(page.getByText("2 due · 1 of 3 studied")).toBeVisible();
@@ -63,6 +69,9 @@ test("practice when caught up and retry misses without changing review dates", a
   await expect(page.getByText("Offline ready")).toBeVisible();
   await context.setOffline(true);
   await page.getByRole("link", { name: "Flashcards" }).click();
+  await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 1" });
   await page
     .getByRole("combobox", { name: "Subject" })
     .selectOption("Law of Contract");
@@ -143,9 +152,40 @@ test("practice when caught up and retry misses without changing review dates", a
   await expect(nextReview).toHaveText(schedule);
   await page.reload();
   await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 1" });
+  await page
     .getByRole("combobox", { name: "Subject" })
     .selectOption("Law of Contract");
   await expect(page.getByText("0 due · 3 of 3 studied")).toBeVisible();
   await expect(nextReview).toHaveText(schedule);
   expect(await reviewHistory()).toEqual(before);
+});
+
+test("practice the second set under the selected subject", async ({ page }) => {
+  await page.goto("/#/flashcards");
+  await expect(page.getByText("25 due · 0 of 25 studied")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Subject" })
+    .selectOption("Law of Contract");
+  await expect(page.getByText("5 due · 0 of 5 studied")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 2" });
+  await expect(page.getByText("2 due · 0 of 2 studied")).toBeVisible();
+  await page.getByRole("button", { name: "Practice any time" }).click();
+  await expect(page.getByText("Practice · Question 1 of 2")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /undue influence/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("radio", { name: /consent caused by undue influence/i })
+    .check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Correct", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Indian Contract Act, 1872, s\. 14/),
+  ).toBeVisible();
 });
