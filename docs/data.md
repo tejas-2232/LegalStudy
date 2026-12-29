@@ -72,3 +72,9 @@ The v2 note record adds an optional `english` string with no new index. Existing
 The app bundles stable IDs and content from the Semester I question bank. IndexedDB v4 adds immutable review records with an event ID, card ID, time and recall grade. A transaction rejects stale or early submissions. The pinned FSRS version replays events in timestamp and ID order. The app needs no account or network connection to review after its offline assets have cached.
 
 Backup v2 includes review events. The importer accepts v1 backups as well. Restoring the same event ID is idempotent. Separate review events from different devices are replayed together. Changing the bundled questions should use new IDs when the meaning of a card changes.
+
+## Personal flashcards
+
+IndexedDB v5 adds confirmed personal cards and resumable local text drafts. Each card has a question, one correct answer, three different distractors, a stable ID, a subject label and source metadata. A saved voice note can supply its English text for the answer. Recording individual fields reuses the on-device speech worker. The first use requires the model assets, unless already cached. Playback of the most recent dictated field is available in the editor. Temporary audio is discarded when the editor closes. Review the transcript before saving.
+
+After saving, My cards uses the same FSRS review events as the curated deck. Practice does not create review events. Backup v3 carries the cards, source IDs, retained excerpts and review events. The reader and note links are available when those records exist. A card stays usable when its source is unavailable. V1 and v2 backups remain readable. In-progress text drafts are local and excluded from backups.

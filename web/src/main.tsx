@@ -150,7 +150,9 @@ function App() {
     function change(event: HashChangeEvent) {
       const previous = new URL(event.oldURL).hash;
       setBack(
-        previous.startsWith("#/library") || previous === "#/notes"
+        previous.startsWith("#/library") ||
+          previous.startsWith("#/notes") ||
+          previous === "#/flashcards"
           ? previous
           : "#/",
       );
@@ -160,15 +162,23 @@ function App() {
       document.querySelector("main")?.focus();
     }
     window.addEventListener("hashchange", change);
-    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+    const serviceWorker = navigator.serviceWorker;
+    function checkOffline() {
+      if (serviceWorker?.controller) setOffline("Offline ready");
+    }
+    if (import.meta.env.PROD && serviceWorker) {
+      serviceWorker.addEventListener("controllerchange", checkOffline);
       const apply = registerSW({
-        onOfflineReady: () => setOffline("Offline ready"),
+        onOfflineReady: checkOffline,
         onNeedRefresh: () => setUpdate(() => () => void apply(true)),
         onRegisterError: () => setOffline("Offline unavailable"),
       });
-      navigator.serviceWorker.ready.then(() => setOffline("Offline ready"));
+      checkOffline();
     } else setOffline("Offline unavailable");
-    return () => window.removeEventListener("hashchange", change);
+    return () => {
+      window.removeEventListener("hashchange", change);
+      serviceWorker?.removeEventListener("controllerchange", checkOffline);
+    };
   }, []);
   const [, section, id, anchor] = route.split("/");
   const data = typeof result === "object" ? result : undefined;
@@ -255,9 +265,9 @@ function App() {
             </p>
           )
         ) : section === "flashcards" ? (
-          <Flashcards />
+          <Flashcards data={data} />
         ) : section === "notes" ? (
-          <Notes data={data} />
+          <Notes data={data} key={id ?? "notes"} initialNote={id} />
         ) : section === "subjects" ? (
           <Subjects data={data} />
         ) : section === "library" ? (

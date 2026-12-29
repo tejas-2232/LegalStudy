@@ -3,20 +3,9 @@ import { Languages, Volume2 } from "lucide-react";
 import { languages, type Language, type Note } from "../../storage/notes";
 
 import { draftProblem } from "./review";
+import { createSpeechWorker, decodeSpeech } from "./speechAudio";
 import { SourceCheck } from "./SourceCheck";
 import { translateText, translator } from "./translate";
-
-async function decode(audio: Blob) {
-  const context = new OfflineAudioContext(1, 1, 16000);
-  const buffer = await context.decodeAudioData(await audio.arrayBuffer());
-  const samples = buffer.getChannelData(0);
-  if (
-    samples.length < 8000 ||
-    !samples.some((sample) => Math.abs(sample) > 0.005)
-  )
-    throw Error();
-  return samples;
-}
 
 function Speak({ text }: { text: string }) {
   const [reading, setReading] = useState(false);
@@ -132,9 +121,7 @@ export function English({
     setStatus("Preparing audio…");
     let engine: Worker | undefined;
     try {
-      engine = new Worker(new URL("./speech.worker.ts", import.meta.url), {
-        type: "module",
-      });
+      engine = createSpeechWorker();
       worker.current = engine;
       engine.onerror = () => {
         if (engine !== worker.current) return;
@@ -160,7 +147,7 @@ export function English({
           setCandidate({ transcript: data.transcript, english: data.english });
         }
       };
-      const samples = await decode(audio);
+      const samples = await decodeSpeech(audio);
       if (engine !== worker.current) return;
       setStatus("Loading the on-device model…");
       engine.postMessage({ samples, language }, [samples.buffer]);

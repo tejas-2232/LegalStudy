@@ -80,3 +80,26 @@
   margin: 0;
   accent-color: var(--green);
 }
+
+.cardComposer,
+.cardField,
+.cardComposer label {
+  display: grid;
+  gap: 8px;
+}
+
+.cardComposer {
+  margin-top: 14px;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+
+.cardField {
+  padding-block: 8px;
+  border-top: 1px solid var(--edge);
+}
+
+.cardComposer textarea,
+.cardComposer audio {
+  width: 100%;
+}

@@ -79,6 +79,7 @@ export default defineConfig({
         })),
       },
       workbox: {
+        clientsClaim: true,
         globIgnores: ["speech-v1/**"],
         runtimeCaching: [
           {

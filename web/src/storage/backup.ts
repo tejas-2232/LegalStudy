@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { guides } from "../features/library/guides";
+import { personalCardSchema } from "./personalCards";
 import { db, LibraryError } from "./library";
 
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
@@ -53,16 +54,19 @@ const entry = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("position"), row: position }),
   z.object({ kind: z.literal("note"), row: note }),
   z.object({ kind: z.literal("review"), row: review }),
+  z.object({ kind: z.literal("card"), row: personalCardSchema }),
 ]);
 type Entry = z.infer<typeof entry>;
 const index = z.record(
   z
     .string()
-    .regex(/^(subject|document|position|note|review):[a-zA-Z0-9_-]{1,100}$/),
+    .regex(
+      /^(subject|document|position|note|review|card):[a-zA-Z0-9_-]{1,100}$/,
+    ),
   digest,
 );
 const manifest = z.object({
-  version: z.union([z.literal(1), z.literal(2)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   kind: z.enum(["full", "changes"]),
   inventory: index,
   previous: index.optional(),
@@ -114,20 +118,30 @@ const tables = [
   db.notes,
   db.recordings,
   db.reviews,
+  db.personalCards,
 ];
 const empty = new Blob();
 async function snapshot(): Promise<RecordData[]> {
   return db.transaction("r", tables, async () => {
-    const [subjects, materials, bodies, positions, notes, recordings, reviews] =
-      await Promise.all([
-        db.subjects.toArray(),
-        db.materials.toArray(),
-        db.bodies.toArray(),
-        db.positions.toArray(),
-        db.notes.toArray(),
-        db.recordings.toArray(),
-        db.reviews.toArray(),
-      ]);
+    const [
+      subjects,
+      materials,
+      bodies,
+      positions,
+      notes,
+      recordings,
+      reviews,
+      cards,
+    ] = await Promise.all([
+      db.subjects.toArray(),
+      db.materials.toArray(),
+      db.bodies.toArray(),
+      db.positions.toArray(),
+      db.notes.toArray(),
+      db.recordings.toArray(),
+      db.reviews.toArray(),
+      db.personalCards.toArray(),
+    ]);
     const content = new Map(bodies.map((b) => [b.id, b.content]));
     const audio = new Map(recordings.map((r) => [r.id, r.audio]));
     return [
@@ -149,6 +163,10 @@ async function snapshot(): Promise<RecordData[]> {
         entry: { kind: "position" as const, row },
         blob: empty,
       })),
+      ...cards.map((row) => ({
+        entry: { kind: "card" as const, row },
+        blob: empty,
+      })),
       ...reviews.map((row) => ({
         entry: { kind: "review" as const, row },
         blob: empty,
@@ -168,7 +186,7 @@ export async function exportBackup(previousFile?: Blob) {
     : undefined;
   const records = await snapshot();
   const header: Manifest = {
-    version: 2,
+    version: 3,
     kind: previous ? "changes" : "full",
     inventory: {},
     previous,
@@ -226,7 +244,8 @@ export async function inspectBackup(file: Blob) {
   const records = [];
   for (const record of header.records) {
     const { entry, size, mime, hash } = record;
-    valid(header.version === 2 || entry.kind !== "review");
+    valid(header.version >= 2 || entry.kind !== "review");
+    valid(header.version >= 3 || entry.kind !== "card");
     const recordKey = key(entry);
     valid(
       !seen.has(recordKey) &&
@@ -297,7 +316,7 @@ export async function restoreBackup(backup: Backup) {
       );
     }
     const result = { added: 0, skipped: 0, conflicts: 0, copies: 0 };
-    const order = ["subject", "document", "position", "note", "review"];
+    const order = ["subject", "document", "position", "note", "card", "review"];
     const sorted = [...backup.records].sort(
       (a, b) => order.indexOf(a.entry.kind) - order.indexOf(b.entry.kind),
     );
@@ -322,6 +341,9 @@ export async function restoreBackup(backup: Backup) {
         continue;
       }
       switch (entry.kind) {
+        case "card":
+          await db.personalCards.add(entry.row);
+          break;
         case "review":
           await db.reviews.add(entry.row);
           break;
