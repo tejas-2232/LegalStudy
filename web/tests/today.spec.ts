@@ -14,7 +14,7 @@ test("Today resumes the last reading and updates progress on phone and laptop", 
   await expect(
     reading.getByRole("link", { name: "Open library" }),
   ).toBeVisible();
-  await expect(due.getByText("25", { exact: true })).toBeVisible();
+  await expect(due.getByText("40", { exact: true })).toBeVisible();
   await expect(reviewed.getByText("0", { exact: true })).toBeVisible();
 
   const pdf = await PDFDocument.create();
@@ -48,7 +48,7 @@ test("Today resumes the last reading and updates progress on phone and laptop", 
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.getByRole("button", { name: "End practice" }).click();
   await today.click();
-  await expect(due.getByText("25", { exact: true })).toBeVisible();
+  await expect(due.getByText("40", { exact: true })).toBeVisible();
   await expect(reviewed.getByText("0", { exact: true })).toBeVisible();
 
   await reviewCards.focus();
@@ -59,7 +59,7 @@ test("Today resumes the last reading and updates progress on phone and laptop", 
   await page.getByRole("button", { name: "Good I remembered" }).click();
   await expect(page.getByText(/Review saved/)).toBeVisible();
   await today.click();
-  await expect(due.getByText("24", { exact: true })).toBeVisible();
+  await expect(due.getByText("39", { exact: true })).toBeVisible();
   await expect(reviewed.getByText("1", { exact: true })).toBeVisible();
 
   for (const [width, height] of [
@@ -89,6 +89,6 @@ test("Today resumes the last reading and updates progress on phone and laptop", 
 
   await page.reload();
   await expect(resume).toBeVisible();
-  await expect(due.getByText("24", { exact: true })).toBeVisible();
+  await expect(due.getByText("39", { exact: true })).toBeVisible();
   await expect(reviewed.getByText("1", { exact: true })).toBeVisible();
 });

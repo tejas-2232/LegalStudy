@@ -31,6 +31,7 @@ function personalDeckCard(card: PersonalCard): DeckCard {
     choices: personalChoices(card),
     answer: "",
     citation: "",
+    sourceUrl: undefined,
     personal: card,
   };
 }
@@ -281,11 +282,20 @@ export default function Flashcards({ data }: { data: Library }) {
                 <p>
                   <strong>Correct answer</strong> · {correct?.text}
                 </p>
-                {card.answer && <p>{card.answer}</p>}
+                {card.answer && (
+                  <p>
+                    <strong>Explanation</strong> · {card.answer}
+                  </p>
+                )}
                 {card.citation && (
                   <p>
                     <strong>Legal source</strong> · {card.citation}
                   </p>
+                )}
+                {card.sourceUrl && (
+                  <a href={card.sourceUrl} target="_blank" rel="noreferrer">
+                    Open legal source
+                  </a>
                 )}
                 {card.personal && (
                   <PersonalSources
