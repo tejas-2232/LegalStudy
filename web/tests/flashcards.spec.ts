@@ -1,4 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+function readReviewHistory(page: Page) {
+  return page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("LegalStudy");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<unknown[]>((resolve, reject) => {
+        const request = database
+          .transaction("reviews")
+          .objectStore("reviews")
+          .getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      database.close();
+    }
+  });
+}
 
 test("review a syllabus flashcard by subject and reopen offline", async ({
   page,
@@ -96,27 +118,7 @@ test("practice when caught up and retry misses without changing review dates", a
   }
   const nextReview = page.getByText(/^All caught up\. Next review/);
   const schedule = await nextReview.innerText();
-  const reviewHistory = () =>
-    page.evaluate(async () => {
-      const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("LegalStudy");
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      try {
-        return await new Promise<unknown[]>((resolve, reject) => {
-          const request = database
-            .transaction("reviews")
-            .objectStore("reviews")
-            .getAll();
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-      } finally {
-        database.close();
-      }
-    });
-  const before = await reviewHistory();
+  const before = await readReviewHistory(page);
   expect(before).toHaveLength(3);
   await page.getByRole("button", { name: "Practice any time" }).click();
   await answer(/B used the words/);
@@ -159,16 +161,16 @@ test("practice when caught up and retry misses without changing review dates", a
     .selectOption("Law of Contract");
   await expect(page.getByText("0 due · 3 of 3 studied")).toBeVisible();
   await expect(nextReview).toHaveText(schedule);
-  expect(await reviewHistory()).toEqual(before);
+  expect(await readReviewHistory(page)).toEqual(before);
 });
 
 test("practice the second set under the selected subject", async ({ page }) => {
   await page.goto("/#/flashcards");
-  await expect(page.getByText("25 due · 0 of 25 studied")).toBeVisible();
+  await expect(page.getByText("40 due · 0 of 40 studied")).toBeVisible();
   await page
     .getByRole("combobox", { name: "Subject" })
     .selectOption("Law of Contract");
-  await expect(page.getByText("5 due · 0 of 5 studied")).toBeVisible();
+  await expect(page.getByText("8 due · 0 of 8 studied")).toBeVisible();
   await page
     .getByRole("combobox", { name: "Question set" })
     .selectOption({ label: "Set 2" });
@@ -188,4 +190,126 @@ test("practice the second set under the selected subject", async ({ page }) => {
   await expect(
     page.getByText(/Indian Contract Act, 1872, s\. 14/),
   ).toBeVisible();
+});
+
+test("Set 3 filters to three questions per subject on a laptop", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/flashcards");
+  await page
+    .getByRole("combobox", { name: "Question set" })
+    .selectOption({ label: "Set 3" });
+  await expect(page.getByText("15 due · 0 of 15 studied")).toBeVisible();
+
+  const subject = page.getByRole("combobox", { name: "Subject", exact: true });
+  for (const label of [
+    "Law of Crime",
+    "Family Law I",
+    "Constitutional Law I",
+    "Law of Contract",
+    "Environmental Law",
+  ]) {
+    await subject.selectOption({ label });
+    await expect(page.getByText("3 due · 0 of 3 studied")).toBeVisible();
+  }
+  const start = page.getByRole("button", { name: "Practice any time" });
+  await start.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Practice · Question 1 of 3")).toBeVisible();
+  await page
+    .getByRole("radio", { name: /State Government, after consulting/ })
+    .check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Correct", exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByText(
+      /Air \(Prevention and Control of Pollution\) Act, 1981, s\. 19\(1\)/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open legal source" }),
+  ).toHaveAttribute("target", "_blank");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(1440);
+  await page.screenshot({ path: testInfo.outputPath("set-3-laptop.png") });
+});
+
+test.describe("Set 3 on a touch-enabled phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("every question has four choices, an explanation and a source, and practice keeps the schedule", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/#/flashcards");
+    await page
+      .getByRole("combobox", { name: "Question set" })
+      .selectOption({ label: "Set 3" });
+    await page.getByRole("button", { name: "Review next card" }).tap();
+    await page
+      .getByRole("radio", {
+        name: /An agreement to commit an offence can be enough/,
+      })
+      .check();
+    await page.getByRole("button", { name: "Check answer" }).tap();
+    await expect(
+      page.getByRole("heading", { name: "Correct", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Good I remembered" }).tap();
+    await expect(page.getByText("14 due · 1 of 15 studied")).toBeVisible();
+    const before = await readReviewHistory(page);
+    expect(before).toEqual([expect.objectContaining({ cardId: "L101-06" })]);
+
+    await page.getByRole("button", { name: "Practice any time" }).tap();
+    for (let index = 1; index <= 15; index++) {
+      await expect(
+        page.getByText("Practice · Question " + index + " of 15"),
+      ).toBeVisible();
+      await expect(page.getByRole("radio")).toHaveCount(4);
+      const check = page.getByRole("button", { name: "Check answer" });
+      await expect(check).toBeDisabled();
+      const option =
+        index === 1
+          ? page.getByRole("radio", { name: /agreement must be in writing/ })
+          : page.getByRole("radio").first();
+      await option.check();
+      await check.tap();
+      if (index === 1) {
+        await expect(
+          page.getByRole("heading", { name: "Incorrect", exact: true }),
+        ).toBeVisible();
+        await page.screenshot({ path: testInfo.outputPath("set-3-phone.png") });
+      }
+      await expect(
+        page.getByText("Explanation", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Legal source", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Open legal source" }),
+      ).toHaveAttribute("href", /^https:\/\//);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(390);
+      await page
+        .getByRole("button", {
+          name: index === 15 ? "See practice results" : "Next question",
+        })
+        .tap();
+    }
+    await expect(
+      page.getByRole("heading", { name: "Practice complete" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Back to flashcards" }).tap();
+    await expect(page.getByText("14 due · 1 of 15 studied")).toBeVisible();
+    expect(await readReviewHistory(page)).toEqual(before);
+  });
 });

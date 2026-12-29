@@ -145,6 +145,86 @@ const answers: Record<string, readonly [string, string, string, string]> = {
     "The National Green Tribunal.",
     "The National Biodiversity Authority.",
   ],
+  "L101-06": [
+    "No. An agreement to commit an offence can be enough.",
+    "Yes. The offence must actually be committed.",
+    "Yes. Both people must take a separate step beyond the agreement.",
+    "No, but the agreement must be in writing.",
+  ],
+  "L101-07": [
+    "Bodily pain, disease or infirmity.",
+    "Visible wounds only.",
+    "Damage to property alone.",
+    "Loss of earnings alone.",
+  ],
+  "L101-08": ["Five.", "Two.", "Three.", "Four."],
+  "L102-06": [
+    "Muslim Personal Law (Shariat).",
+    "The local custom, because it was followed in that community.",
+    "General contract law in every case.",
+    "The law of the place of marriage alone.",
+  ],
+  "L102-07": [
+    "A Marriage Registrar appointed under the Act.",
+    "Any practising advocate by virtue of enrolment.",
+    "Any notary by virtue of their appointment as a notary.",
+    "Any person who has served as a witness to another marriage.",
+  ],
+  "L102-08": [
+    "One-third of the property.",
+    "One-half of the property.",
+    "Two-thirds of the property.",
+    "The whole property.",
+  ],
+  "L103-06": [
+    "A local authority within India.",
+    "Every private individual in India.",
+    "Every company solely because it is registered in India.",
+    "Any foreign government, wherever it operates.",
+  ],
+  "L103-07": [
+    "It is void to the extent of the inconsistency.",
+    "The whole law is automatically void in every case.",
+    "It stays fully effective because it predates the Constitution.",
+    "It becomes void only if Parliament expressly repeals it.",
+  ],
+  "L103-08": [
+    "All persons, subject to the limits in Article 25(1).",
+    "Only citizens of India.",
+    "Only members of registered religious organisations.",
+    "Only people who are Indian citizens and over 18.",
+  ],
+  "L104-06": [
+    "The promisee or any other person.",
+    "Only the promisee.",
+    "Only an agent acting for the promisee.",
+    "Only the promisor.",
+  ],
+  "L104-07": ["A bailee.", "An owner.", "A seller.", "A guarantor."],
+  "L104-08": [
+    "By a decree made after hearing and deciding the suit on its merits.",
+    "By any interim order lasting until the next hearing.",
+    "By an order lasting only until the court gives further directions.",
+    "By a notice from the court registry before the case is heard.",
+  ],
+  "L105-06": [
+    "The State Government, after consulting the State Board.",
+    "The Central Pollution Control Board acting on its own.",
+    "A municipal corporation acting on its own.",
+    "The State Pollution Control Board acting on its own.",
+  ],
+  "L105-07": [
+    "The State Government.",
+    "The Chief Wild Life Warden acting alone.",
+    "The State Board for Wild Life acting alone.",
+    "The District Collector acting alone.",
+  ],
+  "L105-08": [
+    "Sustainable development, the precautionary principle, and polluter pays.",
+    "Sustainable development, the public trust doctrine, and polluter pays.",
+    "The precautionary principle, public trust, and strict liability.",
+    "Environmental impact assessment, public trust, and polluter pays.",
+  ],
 };
 
 export function choicesFor(cardId: string, index: number) {

@@ -253,7 +253,7 @@ test("transfer a browser library, read and verify it on another device, and pres
   await expect(
     page
       .getByRole("region", { name: "Cards due" })
-      .getByText("25", { exact: true }),
+      .getByText("40", { exact: true }),
   ).toBeVisible();
   await expect(
     page
@@ -280,7 +280,7 @@ test("transfer a browser library, read and verify it on another device, and pres
     await expect(
       phone
         .getByRole("region", { name: "Cards due" })
-        .getByText("25", { exact: true }),
+        .getByText("40", { exact: true }),
     ).toBeVisible();
     await expect(
       phone
