@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, message } from "../../storage/library";
 import {
@@ -19,7 +19,18 @@ export default function Flashcards() {
   const [subject, setSubject] = useState("");
   const [now, setNow] = useState(Date.now);
   const [active, setActive] = useState<{ id: string; count: number }>();
+  const [practice, setPractice] = useState<{
+    ids: string[];
+    index: number;
+    missed: string[];
+  }>();
+  const [selected, setSelected] = useState<number>();
   const [revealed, setRevealed] = useState(false);
+  const deckHeading = useRef<HTMLHeadingElement>(null);
+  const restoreDeckFocus = useRef(false);
+  const feedback = useRef<HTMLHeadingElement>(null);
+  const question = useRef<HTMLHeadingElement>(null);
+  const summary = useRef<HTMLHeadingElement>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -35,6 +46,24 @@ export default function Flashcards() {
     const timer = window.setInterval(() => setNow(Date.now()), 5000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (revealed) feedback.current?.focus();
+  }, [revealed]);
+
+  const practiceId = practice?.ids[practice.index];
+  const practiceComplete = Boolean(practice && !practiceId);
+  useEffect(() => {
+    if (practiceId) question.current?.focus();
+    else if (practiceComplete) summary.current?.focus();
+  }, [practiceId, practiceComplete]);
+
+  useEffect(() => {
+    if (!active && !practice && restoreDeckFocus.current) {
+      restoreDeckFocus.current = false;
+      deckHeading.current?.focus();
+    }
+  }, [active, practice]);
 
   if (!reviews) return <p role="status">Opening flashcards…</p>;
   if (typeof reviews === "string") return <p role="alert">{reviews}</p>;
@@ -53,10 +82,51 @@ export default function Flashcards() {
     }))
     .sort((a, b) => a.due - b.due);
   const due = scheduled.filter((item) => item.due <= now);
-  const card = cards.find((card) => card.id === active?.id);
+  const card = cards.find((card) => card.id === (practiceId ?? active?.id));
+  const correct = card?.choices.find((choice) => choice.correct);
+
+  function resetAnswer() {
+    setRevealed(false);
+    setSelected(undefined);
+  }
+
+  function returnToDeck() {
+    restoreDeckFocus.current = true;
+    resetAnswer();
+    setActive(undefined);
+    setPractice(undefined);
+    setError("");
+  }
+
+  function startPractice(ids: string[]) {
+    resetAnswer();
+    setActive(undefined);
+    setNotice("");
+    setError("");
+    setPractice({ ids, index: 0, missed: [] });
+  }
+
+  function advancePractice() {
+    if (
+      !practice ||
+      !practiceId ||
+      !card ||
+      selected === undefined ||
+      !revealed
+    )
+      return;
+    setPractice({
+      ...practice,
+      index: practice.index + 1,
+      missed: card.choices[selected].correct
+        ? practice.missed
+        : [...practice.missed, practiceId],
+    });
+    resetAnswer();
+  }
 
   async function rate(rating: (typeof ratings)[number]["value"]) {
-    if (!active || !revealed || busy) return;
+    if (!active || practice || !revealed || busy) return;
     setBusy(true);
     setError("");
     try {
@@ -68,8 +138,7 @@ export default function Flashcards() {
           ".",
       );
       setNow(at);
-      setRevealed(false);
-      setActive(undefined);
+      returnToDeck();
     } catch (err) {
       setError(message(err));
     } finally {
@@ -79,7 +148,9 @@ export default function Flashcards() {
 
   return (
     <section className="flashcards">
-      <h1>Flashcards</h1>
+      <h1 ref={deckHeading} tabIndex={-1}>
+        Flashcards
+      </h1>
       <p>KBCNMU three-year LL.B. · Semester I practice</p>
       <label>
         Subject
@@ -89,7 +160,8 @@ export default function Flashcards() {
           onChange={(event) => {
             setSubject(event.target.value);
             setActive(undefined);
-            setRevealed(false);
+            resetAnswer();
+            setPractice(undefined);
             setNotice("");
             setError("");
             setNow(Date.now());
@@ -107,49 +179,123 @@ export default function Flashcards() {
       </p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
-      {card ? (
+      {!card && !practice && deck.length > 0 && (
+        <button onClick={() => startPractice(deck.map((item) => item.id))}>
+          Practice any time
+        </button>
+      )}
+      {practice && practiceComplete ? (
+        <article className="reviewCard" aria-label="Practice results">
+          <h2 tabIndex={-1} ref={summary}>
+            Practice complete
+          </h2>
+          <p>
+            {practice.ids.length - practice.missed.length} of{" "}
+            {practice.ids.length} correct
+          </p>
+          {practice.missed.length > 0 && (
+            <button
+              className="primary"
+              onClick={() => startPractice(practice.missed)}
+            >
+              Retry missed questions
+            </button>
+          )}
+          <button onClick={() => startPractice(deck.map((item) => item.id))}>
+            Practice again
+          </button>
+          <button onClick={returnToDeck}>Back to flashcards</button>
+        </article>
+      ) : card ? (
         <article aria-label="Review card" className="reviewCard">
           <small>
             {card.subject} · {card.topic}
           </small>
-          <h2>{card.question}</h2>
+          {practice && (
+            <p>
+              Practice · Question {practice.index + 1} of {practice.ids.length}
+            </p>
+          )}
+          <h2 tabIndex={practice ? -1 : undefined} ref={question}>
+            {card.question}
+          </h2>
           {revealed ? (
             <>
               <div aria-live="polite">
-                <h3>Answer</h3>
+                <h3 tabIndex={-1} ref={feedback}>
+                  {selected !== undefined && card.choices[selected]?.correct
+                    ? "Correct"
+                    : "Incorrect"}
+                </h3>
+                <p>
+                  <strong>Your answer</strong> ·{" "}
+                  {selected !== undefined && card.choices[selected]?.text}
+                </p>
+                <p>
+                  <strong>Correct answer</strong> · {correct?.text}
+                </p>
                 <p>{card.answer}</p>
                 <p>
                   <strong>Legal source</strong> · {card.citation}
                 </p>
               </div>
-              <h3>How well did you remember?</h3>
-              <div className="reviewRatings">
-                {ratings.map((rating) => (
-                  <button
-                    key={rating.value}
-                    disabled={busy}
-                    onClick={() => void rate(rating.value)}
-                  >
-                    <strong>{rating.label}</strong>
-                    <span>{rating.meaning}</span>
-                  </button>
-                ))}
-              </div>
+              {practice ? (
+                <button className="primary" onClick={advancePractice}>
+                  {practice.index + 1 === practice.ids.length
+                    ? "See practice results"
+                    : "Next question"}
+                </button>
+              ) : (
+                <>
+                  <h3>How well did you remember?</h3>
+                  <div className="reviewRatings">
+                    {ratings.map((rating) => (
+                      <button
+                        key={rating.value}
+                        disabled={busy}
+                        onClick={() => void rate(rating.value)}
+                      >
+                        <strong>{rating.label}</strong>
+                        <span>{rating.meaning}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           ) : (
-            <button className="primary" onClick={() => setRevealed(true)}>
-              Show answer
-            </button>
+            <form
+              className="reviewChoices"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (selected !== undefined) setRevealed(true);
+              }}
+            >
+              <fieldset>
+                <legend>Choose one answer</legend>
+                {card.choices.map((choice, index) => (
+                  <label className="reviewChoice" key={choice.text}>
+                    <input
+                      type="radio"
+                      name="flashcard-answer"
+                      checked={selected === index}
+                      onChange={() => setSelected(index)}
+                    />
+                    <span>{choice.text}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <button
+                type="submit"
+                className="primary"
+                disabled={selected === undefined}
+              >
+                Check answer
+              </button>
+            </form>
           )}
-          <button
-            disabled={busy}
-            onClick={() => {
-              setActive(undefined);
-              setRevealed(false);
-              setError("");
-            }}
-          >
-            End review
+          <button disabled={busy} onClick={returnToDeck}>
+            {practice ? "End practice" : "End review"}
           </button>
         </article>
       ) : due[0] ? (

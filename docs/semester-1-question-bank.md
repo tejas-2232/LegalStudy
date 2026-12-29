@@ -44,4 +44,4 @@ Original English practice questions for the three-year LL.B., mapped to the supp
 
 ## Using the bank in Lawloop
 
-The app displays subject names first. Questions carry their syllabus page and legal citation. Review the cited authority and confirm the learner’s applicable syllabus before relying on this starter deck for exam preparation.
+The app displays subject names first. Questions carry their syllabus page and legal citation. In the app, each has four choices with one correct answer. The answer and citation appear after the learner checks their choice. Review the cited authority and confirm the learner’s applicable syllabus before relying on this starter deck for exam preparation.
