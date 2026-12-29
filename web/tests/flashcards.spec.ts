@@ -33,6 +33,9 @@ test("review a syllabus flashcard by subject and reopen offline", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Good I remembered" }).click();
   await expect(
+    page.getByRole("heading", { name: "Flashcards", exact: true }),
+  ).toBeFocused();
+  await expect(
     page.getByRole("status").filter({ hasText: "Review saved" }),
   ).toBeVisible();
   await page.reload();
@@ -129,6 +132,14 @@ test("practice when caught up and retry misses without changing review dates", a
     page.getByRole("button", { name: "Retry missed questions" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Back to flashcards" }).click();
+  const deckHeading = page.getByRole("heading", {
+    name: "Flashcards",
+    exact: true,
+  });
+  await expect(deckHeading).toBeFocused();
+  await page.getByRole("button", { name: "Practice any time" }).click();
+  await page.getByRole("button", { name: "End practice" }).click();
+  await expect(deckHeading).toBeFocused();
   await expect(nextReview).toHaveText(schedule);
   await page.reload();
   await page

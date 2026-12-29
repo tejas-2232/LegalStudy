@@ -26,6 +26,8 @@ export default function Flashcards() {
   }>();
   const [selected, setSelected] = useState<number>();
   const [revealed, setRevealed] = useState(false);
+  const deckHeading = useRef<HTMLHeadingElement>(null);
+  const restoreDeckFocus = useRef(false);
   const feedback = useRef<HTMLHeadingElement>(null);
   const question = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
@@ -56,6 +58,13 @@ export default function Flashcards() {
     else if (practiceComplete) summary.current?.focus();
   }, [practiceId, practiceComplete]);
 
+  useEffect(() => {
+    if (!active && !practice && restoreDeckFocus.current) {
+      restoreDeckFocus.current = false;
+      deckHeading.current?.focus();
+    }
+  }, [active, practice]);
+
   if (!reviews) return <p role="status">Opening flashcards…</p>;
   if (typeof reviews === "string") return <p role="alert">{reviews}</p>;
 
@@ -79,6 +88,14 @@ export default function Flashcards() {
   function resetAnswer() {
     setRevealed(false);
     setSelected(undefined);
+  }
+
+  function returnToDeck() {
+    restoreDeckFocus.current = true;
+    resetAnswer();
+    setActive(undefined);
+    setPractice(undefined);
+    setError("");
   }
 
   function startPractice(ids: string[]) {
@@ -121,8 +138,7 @@ export default function Flashcards() {
           ".",
       );
       setNow(at);
-      resetAnswer();
-      setActive(undefined);
+      returnToDeck();
     } catch (err) {
       setError(message(err));
     } finally {
@@ -132,7 +148,9 @@ export default function Flashcards() {
 
   return (
     <section className="flashcards">
-      <h1>Flashcards</h1>
+      <h1 ref={deckHeading} tabIndex={-1}>
+        Flashcards
+      </h1>
       <p>KBCNMU three-year LL.B. · Semester I practice</p>
       <label>
         Subject
@@ -186,9 +204,7 @@ export default function Flashcards() {
           <button onClick={() => startPractice(deck.map((item) => item.id))}>
             Practice again
           </button>
-          <button onClick={() => setPractice(undefined)}>
-            Back to flashcards
-          </button>
+          <button onClick={returnToDeck}>Back to flashcards</button>
         </article>
       ) : card ? (
         <article aria-label="Review card" className="reviewCard">
@@ -278,15 +294,7 @@ export default function Flashcards() {
               </button>
             </form>
           )}
-          <button
-            disabled={busy}
-            onClick={() => {
-              setActive(undefined);
-              resetAnswer();
-              setPractice(undefined);
-              setError("");
-            }}
-          >
+          <button disabled={busy} onClick={returnToDeck}>
             {practice ? "End practice" : "End review"}
           </button>
         </article>
