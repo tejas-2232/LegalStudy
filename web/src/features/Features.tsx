@@ -10,7 +10,7 @@ import {
   Mic,
   SquarePen,
 } from "lucide-react";
-import { cloudEnabled } from "../storage/cloud";
+import { cloudEnabled, useOnlineStudy } from "../storage/cloud";
 import "./features.css";
 
 const features = [
@@ -89,6 +89,9 @@ const features = [
 ];
 
 export function Features({ openSettings }: { openSettings: () => void }) {
+  const online = useOnlineStudy();
+  const local = cloudEnabled && !online;
+
   return (
     <section aria-labelledby="features-title">
       <div className="featuresIntro">
@@ -120,19 +123,25 @@ export function Features({ openSettings }: { openSettings: () => void }) {
           </span>
           <div className="featureCopy">
             <h2>
-              {cloudEnabled
+              {online
                 ? "Study on your phone and laptop"
-                : "Study offline and keep backups"}
+                : local
+                  ? "Back up your study library"
+                  : "Study offline and keep backups"}
             </h2>
             <p>
-              {cloudEnabled
+              {online
                 ? "Sign in with the same Google account to open your private library and continue studying on another device."
-                : "Check offline readiness, install the app in a supported browser, or download and restore a backup of your materials and review history."}
+                : local
+                  ? "Download or restore a backup of your materials and review history."
+                  : "Check offline readiness, install the app in a supported browser, or download and restore a backup of your materials and review history."}
             </p>
             <button className="link" onClick={openSettings}>
-              {cloudEnabled
+              {online
                 ? "Open account settings"
-                : "Open backup and offline settings"}{" "}
+                : local
+                  ? "Open backup settings"
+                  : "Open backup and offline settings"}{" "}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -143,12 +152,13 @@ export function Features({ openSettings }: { openSettings: () => void }) {
 }
 
 export function FeaturesTeaser() {
+  const online = useOnlineStudy();
   return (
     <section className="featuresTeaser" aria-labelledby="features-teaser">
       <div>
         <h2 id="features-teaser">Explore Lawloop</h2>
         <p>
-          {cloudEnabled
+          {online
             ? "Read, record notes, and review flashcards from your online library."
             : "Read and record notes, review flashcards, and keep a backup of your study materials."}
         </p>

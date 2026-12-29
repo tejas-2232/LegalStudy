@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 import { libraryEntry, type Entry } from "./recordSchema";
@@ -33,6 +33,30 @@ const changedError = () =>
   new CloudError(
     "Your library changed on another device. Reopen this item and try again.",
   );
+
+function libraryRequestError(
+  operation: "open" | "save",
+  status: number,
+  error: { code: string; message: string },
+) {
+  if (error.code === "40001") return changedError();
+  if (status === 401 || error.message === "Account changed")
+    return new CloudError("Sign in again to use your online library.");
+  if (error.code === "PGRST202" || error.code === "42883")
+    return new CloudError(
+      "Online library setup is incomplete. Check that the Supabase migration was applied to this project.",
+    );
+  if (error.code === "22023" && error.message === "Study file is missing")
+    return new CloudError(
+      "The library could not find an uploaded file. Retry the transfer from this browser.",
+    );
+  if (!status || status === 502 || status === 503 || status === 504)
+    return connectionError();
+  const code = /^[A-Z0-9]{5,10}$/.test(error.code) ? error.code : status;
+  return new CloudError(
+    `Could not ${operation} your online library. Supabase error ${code}.`,
+  );
+}
 
 export async function digestBytes(data: ArrayBuffer) {
   return Array.from(
@@ -97,10 +121,13 @@ export class CloudLibrary {
   }
 
   private async fetchLibrary() {
-    const { data, error } = await this.client.rpc("lawloop_read_library", {
-      expected_owner: this.owner,
-    });
-    if (error) throw connectionError();
+    const { data, error, status } = await this.client.rpc(
+      "lawloop_read_library",
+      {
+        expected_owner: this.owner,
+      },
+    );
+    if (error) throw libraryRequestError("open", status, error);
     if (data === null) return null;
     const result = remoteSchema.safeParse(data);
     if (!result.success)
@@ -119,7 +146,7 @@ export class CloudLibrary {
     edits: CloudChanges,
     device: string | null = null,
   ) {
-    const { error } = await this.client.rpc("lawloop_write_library", {
+    const { error, status } = await this.client.rpc("lawloop_write_library", {
       expected_owner: this.owner,
       base_generation: base,
       changes: [...edits.changes.values()],
@@ -128,10 +155,7 @@ export class CloudLibrary {
     });
     if (error) {
       refreshCloud();
-      if (error.code === "40001") throw changedError();
-      if (error.code === "42501")
-        throw new CloudError("Your account changed. Sign in again.");
-      throw connectionError();
+      throw libraryRequestError("save", status, error);
     }
     // Refresh queries after any read that started before this commit.
     await this.pending?.catch(() => {});
@@ -262,16 +286,23 @@ export class CloudLibrary {
 export const textBody = (paragraphs: string[]) =>
   new Blob([JSON.stringify(paragraphs)], { type: "application/json" });
 
-let active: CloudLibrary | undefined;
-export function attachCloud(library: CloudLibrary) {
-  active = library;
+type StudyStorage = CloudLibrary | "browser";
+let active: StudyStorage | undefined;
+
+export const OnlineStudyContext = createContext(false);
+export function useOnlineStudy() {
+  return useContext(OnlineStudyContext);
+}
+
+export function attachStudyStorage(storage: StudyStorage) {
+  active = storage;
   return () => {
-    if (active === library) active = undefined;
-    library.drafts.clear();
+    if (active === storage) active = undefined;
+    if (storage !== "browser") storage.drafts.clear();
   };
 }
 export function onlineLibrary() {
-  if (!cloudEnabled) return undefined;
+  if (!cloudEnabled || active === "browser") return undefined;
   if (!active) throw connectionError();
   return active;
 }

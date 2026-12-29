@@ -1,4 +1,4 @@
-import { cloudEnabled } from "../../storage/cloud";
+import { useOnlineStudy } from "../../storage/cloud";
 import { useState } from "react";
 import {
   Plus,
@@ -51,6 +51,7 @@ export function AddMaterial({
   close,
   initial,
 }: { subjects: Subject[]; initial: string } & Close) {
+  const online = useOnlineStudy();
   const [pdf, setPdf] = useState(true);
   const [file, setFile] = useState<File>();
   const [text, setText] = useState("");
@@ -155,7 +156,7 @@ export function AddMaterial({
           </label>
           <p className="notice">
             <LockKeyhole size={19} />
-            {cloudEnabled
+            {online
               ? "Saved to your private online library."
               : "Saved only in this browser. Anyone using this profile can read your files. Clearing site data removes them. Keep your originals."}
           </p>

@@ -1,6 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type ReactNode } from "react";
-import { attachCloud, CloudLibrary, refreshCloud } from "../../storage/cloud";
+import {
+  attachStudyStorage,
+  CloudLibrary,
+  OnlineStudyContext,
+  refreshCloud,
+} from "../../storage/cloud";
+import { AccountPage } from "./AccountWelcome";
 import { snapshot, type RecordData } from "../../storage/backup";
 import { db, linkLocalLibrary, message } from "../../storage/library";
 
@@ -60,20 +66,23 @@ export function CloudAccount({
   const [local, setLocal] = useState<Setup>();
   const [device, setDevice] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const [browserOnly, setBrowserOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (browserOnly) return;
     let mounted = true;
+    void localSummary().then((setup) => {
+      if (mounted) setLocal(setup);
+    });
     library
       .read()
-      .then(async (data) => {
-        const setup = data?.sourceDevice ? undefined : await localSummary();
+      .then((data) => {
         if (mounted) {
           setDevice(browserId());
           setRemote(data);
-          setLocal(setup);
         }
       })
       .catch((err) => {
@@ -95,7 +104,7 @@ export function CloudAccount({
       window.removeEventListener("focus", refresh);
       window.removeEventListener("online", refresh);
     };
-  }, [attempt, library]);
+  }, [attempt, browserOnly, library]);
 
   async function create(importLocal: boolean) {
     if (busy || !device || !local) return;
@@ -144,67 +153,126 @@ export function CloudAccount({
     }
   }
 
-  const migratable =
-    !!local?.count && (!local.owner || local.owner === account);
-  if (!remote || !device) {
+  const canUseBrowser =
+    local && !local.unavailable && (!local.owner || local.owner === account);
+  const migratable = canUseBrowser && local.count > 0;
+  const googleAccount = (
+    <section aria-label="Google account">
+      <h3>Google account</h3>
+      {controls}
+    </section>
+  );
+
+  async function useBrowser() {
+    if (busy || !canUseBrowser) return;
+    setBusy(true);
+    try {
+      await linkLocalLibrary(account);
+      setError("");
+      setBrowserOnly(true);
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (browserOnly) {
     return (
-      <main className="shell">
-        <section className="hero">
-          <h1>
-            {remote === null
-              ? "Set up your online library"
-              : "Open your online library"}
-          </h1>
-          {error && <p role="alert">{error}</p>}
-          {remote === null && local ? (
-            <>
-              {migratable ? (
-                <p>
-                  Upload {local.count} study items from this browser to {email}.
-                  Keep this browser’s copy while you check your library on
-                  another device.
-                </p>
-              ) : local.count ? (
-                <p>
-                  This browser’s library is linked to another account. You can
-                  start a new online library for {email}.
-                </p>
-              ) : local.unavailable ? (
-                <p>
-                  This browser’s local library could not be read. Use your
-                  original browser to transfer an existing library.
-                </p>
-              ) : (
-                <p>
-                  Start a new library for {email}. If you already study in
-                  another browser, set up your online library there first.
-                </p>
-              )}
+      <StudyWorkspace key="browser" storage="browser">
+        {children(
+          <>
+            {googleAccount}
+            <section aria-label="Library storage">
+              <h3>Studying on this browser</h3>
+              <p>New study items and edits stay in this browser.</p>
               <button
-                className="primary"
-                disabled={busy}
-                onClick={() => void create(migratable)}
+                onClick={() => {
+                  setRemote(undefined);
+                  setLocal(undefined);
+                  setBrowserOnly(false);
+                }}
               >
-                {migratable ? "Upload my library" : "Start a new library"}
+                Open online library setup
               </button>
-            </>
-          ) : error ? (
-            <button
-              className="primary"
-              onClick={() => {
-                setError("");
-                setAttempt(attempt + 1);
-              }}
-            >
-              Try again
-            </button>
-          ) : (
-            <p role="status">Opening your library…</p>
-          )}
-          {status && <p role="status">{status}</p>}
-          {!busy && controls}
-        </section>
-      </main>
+            </section>
+          </>,
+        )}
+      </StudyWorkspace>
+    );
+  }
+
+  if (!remote || !device) {
+    const pendingSetup = remote === null && device && local;
+    return (
+      <AccountPage
+        title={
+          pendingSetup
+            ? "Set up your online library"
+            : "Open your online library"
+        }
+        intro={
+          pendingSetup ? (
+            migratable ? (
+              <>
+                Upload {local.count} study items to {email}, or keep studying on
+                this browser for now.
+              </>
+            ) : local.count ? (
+              <>
+                This browser’s library is linked to another account. You can
+                start a new online library for {email}.
+              </>
+            ) : local.unavailable ? (
+              <>
+                This browser’s local library could not be read. Use your
+                original browser to transfer any existing materials.
+              </>
+            ) : (
+              <>
+                Start a new library for {email}. If you study in another
+                browser, transfer your library from there first.
+              </>
+            )
+          ) : undefined
+        }
+        note="Your original browser copy stays in place after a transfer."
+      >
+        {error && <p role="alert">{error}</p>}
+        {pendingSetup ? (
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => void create(Boolean(migratable))}
+          >
+            {migratable ? "Upload my library" : "Start a new library"}
+          </button>
+        ) : error ? (
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => {
+              setError("");
+              setAttempt(attempt + 1);
+            }}
+          >
+            Try again
+          </button>
+        ) : (
+          <p role="status">Opening your library…</p>
+        )}
+        {canUseBrowser && (local.count > 0 || pendingSetup || error) && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => void useBrowser()}
+          >
+            Keep studying on this browser
+          </button>
+        )}
+        {status && <p role="status">{status}</p>}
+        {!busy && controls}
+      </AccountPage>
     );
   }
 
@@ -261,35 +329,34 @@ export function CloudAccount({
     </section>
   );
   return (
-    <OnlineStudy library={library}>
+    <StudyWorkspace key="online" storage={library}>
       {children(
         <>
-          <section aria-label="Google account">
-            <h3>Google account</h3>
-            {controls}
-          </section>
+          {googleAccount}
           {migration}
         </>,
       )}
-    </OnlineStudy>
+    </StudyWorkspace>
   );
 }
 
-function OnlineStudy({
-  library,
+function StudyWorkspace({
+  storage,
   children,
 }: {
-  library: CloudLibrary;
+  storage: CloudLibrary | "browser";
   children: ReactNode;
 }) {
   const [attached, setAttached] = useState(false);
   useEffect(() => {
-    const detach = attachCloud(library);
+    const detach = attachStudyStorage(storage);
     setAttached(true);
     return detach;
-  }, [library]);
+  }, [storage]);
   return attached ? (
-    children
+    <OnlineStudyContext.Provider value={storage !== "browser"}>
+      {children}
+    </OnlineStudyContext.Provider>
   ) : (
     <main className="shell">
       <p role="status">Opening your library…</p>

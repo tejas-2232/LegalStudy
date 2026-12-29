@@ -17,6 +17,12 @@ Lawloop can open a private Supabase library with the same Google account on a ph
 4. In **Settings → Library transfer** on the second device, select **Verify transfer**. Lawloop retrieves every uploaded file and checks its digest against the stored reference. Verification is recorded for that browser only if the library version still matches. On the original browser, reload and check for **Verified on another browser**.
 5. Keep the local copy and any existing exported backup through the pilot. This release has no local-data removal action. Cloud mode needs an internet connection and does not create a new offline study copy. Manual backup and offline controls are available in the existing local-mode build.
 
+## Keep studying before a transfer
+
+Use **Keep studying on this browser** during setup if you want to keep working without uploading. This opens the existing browser library for the signed-in account. Changes stay in that browser and manual backup is available in Settings. In the same visit, choose **Settings → Open online library setup** to return to the transfer. If the cloud library already has study records, Lawloop preserves the two copies without merging them.
+
+If the transfer reports a Supabase error code, use that code to identify the failing request in Supabase logs. An empty online library alongside a failed transfer can mean that files reached Storage before their database records were committed. Keep the original browser copy, and retry after fixing the server error.
+
 ## Operational limits
 
 - The upload is an explicit, one-time transfer into an empty account library. Independent browser libraries are preserved. Their contents are not automatically combined.
