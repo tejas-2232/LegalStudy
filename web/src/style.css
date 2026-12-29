@@ -280,8 +280,7 @@ main {
   background: #fffdf7;
   border: 1px solid #97a49a;
 }
-.guides,
-.resume {
+.guides {
   margin-top: 38px;
 }
 .cards {
@@ -691,8 +690,7 @@ canvas {
   .actions a svg {
     display: none;
   }
-  .guides,
-  .resume {
+  .guides {
     margin-top: 26px;
   }
   h2 {

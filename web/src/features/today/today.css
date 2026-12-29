@@ -1,0 +1,141 @@
+.hero.todayHero {
+  padding: 28px 36px;
+}
+
+.todayHero .actions {
+  margin-top: 18px;
+}
+
+.dailyStudy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.studyTile {
+  min-width: 0;
+  padding: 18px 20px;
+  background: #fffefa;
+  border: 1px solid #d8ded3;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.studyDue {
+  background: #e9f2ec;
+  border-color: #ccded2;
+}
+
+.studyReviewed {
+  background: #f7f0e2;
+  border-color: #e6dcc5;
+}
+
+.studyTile h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ink);
+  font:
+    650 1.05rem/1.28 "Source Sans 3 Variable",
+    Arial,
+    sans-serif;
+  letter-spacing: normal;
+}
+
+.studyTile h2 svg {
+  color: var(--green);
+}
+
+.studyReadingLink {
+  width: 100%;
+  min-height: 48px;
+  margin-top: auto;
+  justify-content: space-between;
+  text-align: left;
+  padding-block: 6px;
+  font-size: 1.16rem;
+}
+
+.studyReadingLink span {
+  min-width: 0;
+}
+
+.studyReadingLink:hover,
+.studyReviewLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studyCount {
+  color: #173830;
+  font-size: 2.05rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.studyReviewLink {
+  margin-top: auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.studyPeriod {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.studyStatus {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 720px) {
+  .hero.todayHero {
+    padding: 20px;
+  }
+
+  .hero.todayHero::before {
+    inset: 0;
+    aspect-ratio: auto;
+    background:
+      linear-gradient(90deg, #fcf1d9 22%, #fcf1d9db 62%, #fcf1d971),
+      url(/court.webp) 84% center / auto 100% no-repeat;
+  }
+
+  .dailyStudy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .studyTile {
+    padding: 14px;
+  }
+
+  .studyReading {
+    grid-column: 1 / -1;
+  }
+
+  .studyTile h2 {
+    gap: 6px;
+    font-size: 1rem;
+  }
+
+  .studyTile h2 svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .studyReviewLink {
+    gap: 5px;
+    font-size: 0.96rem;
+  }
+}

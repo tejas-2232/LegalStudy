@@ -55,7 +55,8 @@ Optional Supabase Auth uses Google OAuth with PKCE. Linking an existing local li
 | 2B · English study notes | Local speech recognition, translation and review | Preserve audio and check drafts against their source. |
 | Recovery | Full and incremental backups with safe restore | Local browser tests passed. Workspace erasure remains separate. |
 | M3 · Cards and review | Semester I deck, local review scheduling and backup integration | Curated deck and voice-first personal authoring from saved notes and readings are implemented. |
-| M4 · Progress and pilot | features/progress, all core journeys, release workflow and docs | P7 and full regression of P1–P8. Accessibility and learner walkthrough. Release only to an approved stable HTTPS origin. |
+| M4 · Daily study and progress | Today, the shared flashcard schedule and existing review records | Resume the last reading, match the Flashcards due count and show distinct cards reviewed over seven days. |
+| Pilot | Core journeys, release workflow and docs | Remaining P7 breakdowns, full regression of P1–P8, accessibility and a learner walkthrough. Release to an approved stable HTTPS origin. |
 
 After MVP, decide separately on verified syllabus packs, authenticated backup and sync, grounded retrieval, then evaluated adaptive assistance. Each requires a fresh scope and approval.
 
@@ -95,3 +96,10 @@ The online setup now offers a browser-only study option while a transfer is pend
 When Google sign-in is configured, a signed-out learner can start it directly from Today in browser mode. Chromium verified the button at 320, 390 and 1440 CSS pixels and completed an OAuth callback with a simulated provider.
 
 The upload correction resolves PostgreSQL error 42702 on the Supabase Storage schema. The original function reproduced the failure in PostgreSQL 17 with the Storage owner column present. The replacement passed upload, account isolation and transfer verification checks. Browser-mode navigation now checks for the current production page when connected, and PDF reader loading errors identify the failed step.
+
+
+## M4 · Daily study and progress
+
+Today opens the most recent available reading at its saved page or paragraph. **Cards due** uses the same schedule as Flashcards and includes new cards. **Reviewed this week** counts each card once across today and the six previous calendar days in the browser’s local time. Practice attempts leave both counts alone. Progress comes from saved review events in the selected browser or online library.
+
+Local Chromium checks reopened a PDF at page two and showed the new totals after a scheduled review. Practice left the totals unchanged. The layout fit 320, 390 and 1440 CSS pixels with keyboard access and automated accessibility checks. Unit coverage includes duplicate reviews, records outside the seven-day window and midnight rollover.

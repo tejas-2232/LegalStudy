@@ -1,6 +1,7 @@
 import { AccountGate } from "./features/account/Account";
 import Flashcards from "./features/flashcards/Flashcards";
-import { Features, FeaturesTeaser } from "./features/Features";
+import { Features } from "./features/Features";
+import { Today } from "./features/today/Today";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,20 +17,10 @@ import {
   Layers,
   CloudCheck,
   CloudOff,
-  CalendarDays,
-  ArrowRight,
-  BookOpen,
-  ChevronRight,
-  LockKeyhole,
 } from "lucide-react";
-import { loadLibrary, message, type Library } from "./storage/library";
+import { loadLibrary, message } from "./storage/library";
 import { guides } from "./features/library/guides";
-import {
-  AddButton,
-  AddMaterial,
-  LibraryView,
-  Subjects,
-} from "./features/library/Library";
+import { AddMaterial, LibraryView, Subjects } from "./features/library/Library";
 import { Notes } from "./features/notes/Notes";
 import { Reader } from "./features/library/Reader";
 import { Dialog } from "./ui/Dialog";
@@ -44,101 +35,6 @@ const links = [
   { path: "/flashcards", label: "Flashcards", icon: Layers },
   { path: "/features", label: "Features", icon: Compass },
 ];
-
-function Today({
-  data,
-  open,
-  signInAction,
-}: {
-  data: Library;
-  open: () => void;
-  signInAction?: ReactNode;
-}) {
-  const online = useOnlineStudy();
-  const now = new Date();
-  const hour = now.getHours();
-  const last = data.positions[0];
-  const recent = [...data.materials, ...guides].find(
-    (item) => item.id === last?.id,
-  );
-  const page = recent && "kind" in recent && recent.kind === "PDF";
-  return (
-    <>
-      <section className="hero">
-        <div className="date">
-          <CalendarDays size={19} />
-          {now.toLocaleDateString("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </div>
-        <h1>
-          Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}
-        </h1>
-        <p>
-          {recent
-            ? "Pick up where you left off."
-            : signInAction
-              ? "Read PDFs, record voice notes, and practise with flashcards."
-              : "Add a PDF or paste text to start your study library."}
-        </p>
-        <div className={signInAction ? "actions welcomeActions" : "actions"}>
-          {signInAction}
-          <AddButton
-            open={open}
-            variant={signInAction ? "secondary" : "primary"}
-          />
-          <a className="secondary" href="#/library">
-            <LibraryBig size={21} />
-            Open library
-          </a>
-        </div>
-      </section>
-      {recent && (
-        <section className="resume">
-          <h2>Continue reading</h2>
-          <a className="entry" href={"#/read/" + recent.id}>
-            <BookOpen />
-            <span>
-              {recent.title}
-              <small>
-                {page ? "Page" : "Paragraph"} {last.at} of{" "}
-                {"steps" in recent ? recent.steps.length : recent.count}
-              </small>
-            </span>
-            <ChevronRight />
-          </a>
-        </section>
-      )}
-      <FeaturesTeaser />
-      <section className="guides">
-        <h2>Study guides</h2>
-        <div className="cards">
-          {guides.map((g, index) => (
-            <a key={g.id} href={"#/read/" + g.id} className="card">
-              <div className={"illustration art" + index} />
-              <div className="cardBody">
-                <h3>{g.title}</h3>
-                <p>{g.description}</p>
-                <span>
-                  Read guide <ArrowRight size={19} />
-                </span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-      <p className="privacy">
-        <LockKeyhole size={17} />
-        {online
-          ? "Your library is private to your Google account."
-          : "Your materials stay in this browser on this device."}
-      </p>
-    </>
-  );
-}
 
 function App({
   account,
