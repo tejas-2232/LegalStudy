@@ -42,7 +42,11 @@ test("subject management, offline Unicode text, resume, search and deletion", as
   context,
 }) => {
   await open(page);
-  await page.getByText("Subjects", { exact: true }).click();
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Library" })
+    .click();
+  await page.getByRole("link", { name: "Manage subjects" }).click();
   await page.getByText("Add subject").click();
   await page.getByLabel("Subject name").fill("Contract");
   await page.getByText("Save subject").click();

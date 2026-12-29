@@ -229,11 +229,13 @@ export function Reader({
         <ArrowLeft size={20} /> Back to{" "}
         {back === "#/"
           ? "Today"
-          : back === "#/notes"
+          : back.startsWith("#/notes")
             ? "Notes"
             : back === "#/flashcards"
               ? "Flashcards"
-              : "Library"}
+              : back === "#/features"
+                ? "Features"
+                : "Library"}
       </a>
       <h1>{item.title}</h1>
       {error ? (

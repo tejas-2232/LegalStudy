@@ -1,4 +1,5 @@
 import Flashcards from "./features/flashcards/Flashcards";
+import { Features, FeaturesTeaser } from "./features/Features";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -9,7 +10,7 @@ import {
   Scale,
   House,
   LibraryBig,
-  Folders,
+  Compass,
   Settings,
   Layers,
   CloudCheck,
@@ -40,7 +41,7 @@ const links = [
   { path: "/library", label: "Library", icon: LibraryBig },
   { path: "/notes", label: "Notes", icon: Mic },
   { path: "/flashcards", label: "Flashcards", icon: Layers },
-  { path: "/subjects", label: "Subjects", icon: Folders },
+  { path: "/features", label: "Features", icon: Compass },
 ];
 
 function Today({ data, open }: { data: Library; open: () => void }) {
@@ -95,6 +96,7 @@ function Today({ data, open }: { data: Library; open: () => void }) {
           </a>
         </section>
       )}
+      <FeaturesTeaser />
       <section className="guides">
         <h2>Study guides</h2>
         <div className="cards">
@@ -152,7 +154,8 @@ function App() {
       setBack(
         previous.startsWith("#/library") ||
           previous.startsWith("#/notes") ||
-          previous === "#/flashcards"
+          previous === "#/flashcards" ||
+          previous === "#/features"
           ? previous
           : "#/",
       );
@@ -181,6 +184,7 @@ function App() {
     };
   }, []);
   const [, section, id, anchor] = route.split("/");
+  const shell = section === "features" ? "shell featuresShell" : "shell";
   const data = typeof result === "object" ? result : undefined;
   const filter =
     id === "none" ? "" : data?.subjects.some((s) => s.id === id) ? id : "all";
@@ -200,7 +204,7 @@ function App() {
         Skip to content
       </a>
       <header>
-        <div className="shell bar">
+        <div className={shell + " bar"}>
           <a className="brand" href="#/">
             <Scale size={36} strokeWidth={1.8} />
             LegalStudy
@@ -237,11 +241,13 @@ function App() {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="shell">
+      <main id="main" tabIndex={-1} className={shell}>
         {update && (
           <button onClick={update}>Update available — reload app</button>
         )}
-        {!data ? (
+        {section === "features" ? (
+          <Features openSettings={() => setModal("settings")} />
+        ) : !data ? (
           <p role="status">
             {typeof result === "string" ? result : "Opening library…"}
           </p>

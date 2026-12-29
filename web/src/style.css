@@ -160,12 +160,14 @@ nav,
 }
 nav {
   gap: 14px;
+  min-width: 0;
 }
 nav a {
   color: #465454;
   padding: 10px 18px;
   border-radius: 12px;
   font-size: 1.03rem;
+  white-space: nowrap;
 }
 nav a:hover,
 .icon:hover {
@@ -179,10 +181,12 @@ nav a[aria-current] {
 .offline {
   font-size: 0.89rem;
   color: #34665b;
+  white-space: nowrap;
   gap: 8px;
   font-weight: 500;
 }
 .utilities {
+  flex-shrink: 0;
   gap: 20px;
 }
 .utilities:before {
@@ -507,28 +511,28 @@ input::file-selector-button {
 .reader p[role="status"]:empty {
   display: none;
 }
-article,
+.reader article,
 .passage {
   font-family: var(--serif);
   line-height: 1.72;
 }
-article {
+.reader article {
   height: 60dvh;
   overflow: auto;
   position: relative;
   margin: 18px 0;
   scrollbar-gutter: stable;
 }
-article p {
+.reader article p {
   padding: 18px 6%;
   color: var(--ink);
 }
-article p[aria-current] {
+.reader article p[aria-current] {
   background: #f2f7f3;
   border-left: 4px solid var(--green);
   padding-left: calc(6% - 4px);
 }
-article:after {
+.reader article:after {
   content: "";
   display: block;
   height: calc(60dvh - 85px);
@@ -546,6 +550,20 @@ canvas {
   display: block;
   margin: auto;
 }
+@media (min-width: 851px) {
+  .bar nav {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: clamp(2px, 0.6vw, 10px);
+  }
+
+  .bar nav a {
+    gap: 6px;
+    padding-inline: clamp(7px, 0.9vw, 15px);
+    font-size: clamp(0.91rem, 1.4vw, 1.03rem);
+  }
+}
+
 @media (max-width: 1050px) {
   .shell {
     width: 93%;
@@ -556,9 +574,6 @@ canvas {
   nav,
   .utilities {
     gap: 5px;
-  }
-  nav a {
-    padding: 9px 12px;
   }
   .cards {
     gap: 14px;
@@ -591,9 +606,9 @@ canvas {
     padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   }
   nav a {
-    flex: 1;
+    flex: 1 1 0;
     flex-direction: column;
-    font-size: 0.92rem;
+    font-size: clamp(0.77rem, 4vw, 0.92rem);
     gap: 2px;
     padding: 5px;
   }
