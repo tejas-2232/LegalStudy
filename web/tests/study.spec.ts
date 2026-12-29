@@ -133,3 +133,55 @@ test("mobile reflow, keyboard access and automated accessibility", async ({
     ).toEqual([]);
   }
 });
+
+test("the installed browser checks for a fresh app before using its offline copy", async ({
+  page,
+  context,
+}) => {
+  await open(page);
+  await context.route("**/", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), "x-lawloop-network-test": "fresh" },
+    });
+  });
+  const response = await page.reload();
+  expect(await response?.headerValue("x-lawloop-network-test")).toBe("fresh");
+  await context.unroute("**/");
+  await expect(page.getByText("Offline ready")).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /^Good / })).toBeVisible();
+});
+
+test.describe("PDF reader load failure", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("reports a missing PDF reader separately from a storage failure", async ({
+    page,
+    context,
+  }) => {
+    await context.route("**/assets/pdf-*.js", (route) => route.abort());
+    const pdf = await PDFDocument.create();
+    pdf.addPage().drawText("Study material");
+    await page.goto("/");
+    await page.getByText("Add material").click();
+    await page.getByLabel("PDF file").setInputFiles({
+      name: "Study.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await pdf.save()),
+    });
+    await page.getByText("Save and read").click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "The PDF reader could not load. Reload Lawloop, then choose the file again.",
+    );
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+      "Study",
+    );
+    await expect(
+      page.getByRole("dialog", { name: "Add material" }),
+    ).toBeVisible();
+  });
+});

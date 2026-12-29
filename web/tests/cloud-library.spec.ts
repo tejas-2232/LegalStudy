@@ -305,9 +305,13 @@ test("transfer a browser library, read and verify it on another device, and pres
     await phone.getByRole("button", { name: "Close", exact: true }).click();
     await phone.getByRole("link", { name: "Today", exact: true }).click();
     await phone.getByRole("button", { name: "Add material" }).click();
-    await phone.getByRole("button", { name: "Paste text" }).click();
-    await phone.getByLabel("Title").fill("New reading from phone");
-    await phone.getByLabel("Study text").fill("A new paragraph.");
+    const newPdf = await PDFDocument.create();
+    newPdf.addPage().drawText("Synthetic new PDF");
+    await phone.getByLabel("PDF file").setInputFiles({
+      name: "New reading from phone.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await newPdf.save()),
+    });
     await phone.getByRole("button", { name: "Save and read" }).click();
     await expect(phone.getByText("Position saved")).toBeVisible();
 
@@ -315,6 +319,11 @@ test("transfer a browser library, read and verify it on another device, and pres
     await expect(
       page.getByRole("link", { name: /New reading from phone/ }),
     ).toBeVisible();
+    await page.getByRole("link", { name: /New reading from phone/ }).click();
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "aria-label",
+      "Page 1",
+    );
     await openSettings(page);
     await expect(page.getByText(/Verified on another browser/)).toBeVisible();
     await expect(

@@ -5,7 +5,7 @@ import { cpSync } from "node:fs";
 
 import { supabaseOrigin } from "./src/features/account/settings.ts";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd());
   const origin = supabaseOrigin(env.VITE_SUPABASE_URL);
   const online = env.VITE_LAWLOOP_CLOUD_LIBRARY === "true";
@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
       "Set an HTTPS Supabase project URL and an sb_publishable_ key, or leave both unset.",
     );
   }
+  if (command === "build")
+    console.info("Lawloop library mode: " + (online ? "online" : "browser"));
   return {
     worker: { format: "es" },
     server: {
@@ -104,11 +106,22 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           clientsClaim: true,
+          directoryIndex: null,
           globIgnores: ["speech-v1/**"],
           skipWaiting: online,
           runtimeCaching: online
             ? []
             : [
+                {
+                  urlPattern: ({ url, request, sameOrigin }) =>
+                    sameOrigin &&
+                    request.mode === "navigate" &&
+                    url.pathname === "/",
+                  handler: "NetworkOnly",
+                  options: {
+                    precacheFallback: { fallbackURL: "index.html" },
+                  },
+                },
                 {
                   urlPattern: ({ url, sameOrigin }) =>
                     sameOrigin && url.pathname.startsWith("/speech-v1/"),
@@ -123,7 +136,7 @@ export default defineConfig(({ mode }) => {
             ? []
             : ["**/*.{html,css,js,mjs,woff2,png,webp,webmanifest}", "pdf/**/*"],
           maximumFileSizeToCacheInBytes: 5000000,
-          navigateFallback: online ? null : "index.html",
+          navigateFallback: null,
         },
       }),
     ],
