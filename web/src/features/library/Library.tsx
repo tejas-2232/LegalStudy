@@ -380,6 +380,9 @@ export function LibraryView({
           <SubjectChoices subjects={data.subjects} />
         </select>
       </div>
+      <a className="link" href="#/subjects">
+        Manage subjects
+      </a>
       {!data.materials.length ? (
         <p>Add a PDF or paste text to start your library.</p>
       ) : !visible.length ? (

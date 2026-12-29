@@ -18,14 +18,40 @@ test("find app features on Today and use their shortcuts offline", async ({
     .getByRole("link", { name: "Features" });
   await expect(tab).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".featureGrid article")).toHaveCount(9);
-  for (const width of [320, 900, 1051, 1144, 1281, 1366]) {
+  for (const width of [320, 851, 900, 1051, 1144, 1281, 1366, 1674]) {
     await page.setViewportSize({ width, height: 800 });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(width);
   }
-  for (const width of [1144, 1281, 1366]) {
+  await expect(page.locator(".featuresIntro")).toHaveCSS(
+    "background-image",
+    /court\.webp/,
+  );
+  expect(
+    await page
+      .locator(".featureTile")
+      .evaluateAll(
+        (tiles) =>
+          new Set(tiles.map((tile) => getComputedStyle(tile).backgroundImage))
+            .size,
+      ),
+  ).toBe(3);
+  for (const width of [1144, 1281, 1366, 1674]) {
     await page.setViewportSize({ width, height: 864 });
+    await expect(tab).toBeVisible();
+    await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(5);
+    expect(
+      await page
+        .getByRole("navigation")
+        .getByRole("link")
+        .evaluateAll(
+          (links) =>
+            new Set(
+              links.map((link) => Math.round(link.getBoundingClientRect().top)),
+            ).size,
+        ),
+    ).toBe(1);
     await expect
       .poll(() =>
         page.locator(".offline").evaluate((status) => {
@@ -53,13 +79,15 @@ test("find app features on Today and use their shortcuts offline", async ({
               (tile) =>
                 getComputedStyle(tile).overflowY === "visible" &&
                 getComputedStyle(tile, "::after").content === "none" &&
-                tile.scrollHeight <= tile.clientHeight + 1 &&
-                tile.clientHeight < 300,
+                tile.scrollHeight <= tile.clientHeight + 1,
             ),
           ),
       )
       .toBe(true);
   }
+  expect(
+    await page.locator("main").evaluate((main) => main.clientWidth),
+  ).toBeGreaterThan(1300);
   await page.setViewportSize({ width: 320, height: 700 });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

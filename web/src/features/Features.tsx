@@ -15,6 +15,7 @@ import "./features.css";
 const features = [
   {
     title: "Read PDFs and text",
+    tone: "paper",
     description:
       "Import study material, adjust the reading size, and reopen the page where you stopped.",
     icon: LibraryBig,
@@ -23,6 +24,7 @@ const features = [
   },
   {
     title: "Organize by subject",
+    tone: "paper",
     description:
       "Create your own subjects and group your readings and voice notes under them.",
     icon: Folders,
@@ -31,6 +33,7 @@ const features = [
   },
   {
     title: "Record voice notes",
+    tone: "sage",
     description:
       "Record, replay, and download notes in English, Hindi, or Marathi. Start from a reading to link a note to that passage.",
     icon: Mic,
@@ -39,6 +42,7 @@ const features = [
   },
   {
     title: "Create English study notes",
+    tone: "sage",
     description:
       "Turn a saved recording into an English draft on your device. Check the wording against your recording and source before saving.",
     icon: Languages,
@@ -47,6 +51,7 @@ const features = [
   },
   {
     title: "Review flashcards",
+    tone: "sky",
     description:
       "Answer Semester I questions, check the explanation and citation, then rate your recall to schedule the next review.",
     icon: Layers,
@@ -55,6 +60,7 @@ const features = [
   },
   {
     title: "Practice any time",
+    tone: "sky",
     description:
       "Repeat a question set or retry missed questions while keeping your scheduled review dates.",
     icon: ClipboardList,
@@ -63,6 +69,7 @@ const features = [
   },
   {
     title: "Make personal flashcards",
+    tone: "sky",
     description:
       "Dictate the question and choices from a PDF page or saved voice note. Preview the card, then find it under My cards.",
     icon: SquarePen,
@@ -71,6 +78,7 @@ const features = [
   },
   {
     title: "Use study guides",
+    tone: "paper",
     description:
       "Learn how to read a Bare Act, brief a judgment, and structure an exam answer.",
     icon: BookOpen,
@@ -84,24 +92,32 @@ export function Features({ openSettings }: { openSettings: () => void }) {
     <section aria-labelledby="features-title">
       <div className="featuresIntro">
         <h1 id="features-title">Features</h1>
-        <p>Find the tools you need for your next study session.</p>
+        <p>
+          Open your study tools, from reading a case to practising for exams.
+        </p>
       </div>
       <div className="featureGrid">
-        {features.map(({ title, description, icon: Icon, href, action }) => (
-          <article className="featureTile" key={title}>
-            <Icon className="featureIcon" size={25} aria-hidden="true" />
-            <div>
-              <h2>{title}</h2>
-              <p>{description}</p>
-              <a href={href}>
-                {action} <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            </div>
-          </article>
-        ))}
-        <article className="featureTile">
-          <CloudDownload className="featureIcon" size={25} aria-hidden="true" />
-          <div>
+        {features.map(
+          ({ title, description, icon: Icon, href, action, tone }) => (
+            <article className="featureTile" data-tone={tone} key={title}>
+              <span className="featureIcon">
+                <Icon size={23} aria-hidden="true" />
+              </span>
+              <div className="featureCopy">
+                <h2>{title}</h2>
+                <p>{description}</p>
+                <a href={href}>
+                  {action} <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ),
+        )}
+        <article className="featureTile" data-tone="sage">
+          <span className="featureIcon">
+            <CloudDownload size={23} aria-hidden="true" />
+          </span>
+          <div className="featureCopy">
             <h2>Study offline and keep backups</h2>
             <p>
               Check offline readiness, install the app in a supported browser,

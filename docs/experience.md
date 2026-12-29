@@ -2,7 +2,7 @@
 
 ## Current navigation
 
-Today, Library, Notes, Flashcards and Features use a bottom bar on phones and a top bar on wider screens. Subjects stays in the wider navigation and is accessible from Features on phones. Today links to the Features directory, which describes the current tools and provides shortcuts. Settings opens from the header and from Features. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
+Today, Library, Notes, Flashcards and Features use a bottom bar on phones and a top bar on wider screens. Subjects is accessible from Features and Library on all screen sizes. Today links to the Features directory, which describes the current tools and provides shortcuts. Settings opens from the header and from Features. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
 
 ## Planned navigation
 
