@@ -27,12 +27,12 @@ The build adds only the configured Supabase origin to the browser connection pol
 
 ## Verify with two accounts
 
-1. Open **Settings → Continue with Google**. After returning, open Settings again and check the displayed account. Before linking, the library remains available as a guest.
+1. Open the Lawloop home page and choose **Continue with Google**. After returning, open Settings and check the displayed account. Before linking, the library remains available as a guest.
 2. On the browser with existing material, choose **Link this local library → Confirm link**. Play an existing recording and open its source. The link adds a local ownership record without rewriting the material.
 3. Sign out and try a second account in the same browser. The app should show a locked library. Sign in with the linked account to reopen it. A separate browser profile has its own library.
 4. Test offline reopen on the target browser. A linked workspace needs a usable cached session. If the session has expired or was cleared, connect to the internet and sign in again.
 
-Linking applies within the app. Browser storage is still accessible to someone with access to the same unlocked browser profile or its developer tools. Use separate device profiles for separate people. There is no upload or sync of study content.
+Linking applies within the app. Browser storage is still accessible to someone with access to the same unlocked browser profile or its developer tools. Use separate device profiles for separate people. In browser mode, study content stays on that device. To open the same PDF on a phone and laptop, enable the online library and transfer it from its source browser. [Online library setup](cloud-library.md).
 
 ## If the signed-in account is missing in Supabase
 

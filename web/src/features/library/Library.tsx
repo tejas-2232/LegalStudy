@@ -25,9 +25,15 @@ import {
 import { Dialog } from "../../ui/Dialog";
 
 type Close = { close: () => void };
-export function AddButton({ open }: { open: () => void }) {
+export function AddButton({
+  open,
+  variant = "primary",
+}: {
+  open: () => void;
+  variant?: "primary" | "secondary";
+}) {
   return (
-    <button className="primary" onClick={open}>
+    <button className={variant} onClick={open}>
       <Plus />
       Add material
     </button>

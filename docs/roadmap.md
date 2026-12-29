@@ -91,3 +91,5 @@ Local evidence includes 12 unit tests, 14 existing Chromium tests, a two-profile
 The signed-out experience now uses the same Lawloop welcome layout for cloud accounts and linked browser libraries. It reuses the Today illustration and keeps Google sign-in visible at phone widths. Chromium regression checks passed at 320, 390 and 1440 CSS pixels, including keyboard access, 200% text sizing, automated accessibility checks and retry after an OAuth error.
 
 The online setup now offers a browser-only study option while a transfer is pending or has failed. Settings can reopen transfer setup. Regression coverage exercises a failed online read, a rejected transfer, local edits and backup access, and a successful retry carrying the local edits into the online library.
+
+When Google sign-in is configured, a signed-out learner can start it directly from Today in browser mode. Chromium verified the button at 320, 390 and 1440 CSS pixels and completed an OAuth callback with a simulated provider.
