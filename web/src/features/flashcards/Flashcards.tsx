@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { db, message, type Library } from "../../storage/library";
+import { useStudyQuery } from "../../storage/cloud";
+import { message, type Library } from "../../storage/library";
 import {
   dueAt,
   ratings,
@@ -9,6 +9,7 @@ import {
 } from "../../storage/reviews";
 import {
   personalChoices,
+  loadFlashcardData,
   type PersonalCard,
 } from "../../storage/personalCards";
 import { guides } from "../library/guides";
@@ -59,18 +60,13 @@ export default function Flashcards({ data }: { data: Library }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const stored = useLiveQuery(async () => {
+  const stored = useStudyQuery(async () => {
     try {
-      const [reviews, personalCards, noteIds] = await Promise.all([
-        db.reviews.toArray(),
-        db.personalCards.toArray(),
-        db.notes.toCollection().primaryKeys(),
-      ]);
-      return { reviews, personalCards, noteIds };
+      return await loadFlashcardData();
     } catch (err) {
       return message(err);
     }
-  }, []);
+  });
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 5000);

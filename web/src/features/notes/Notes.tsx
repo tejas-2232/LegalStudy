@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { cloudEnabled, useStudyQuery } from "../../storage/cloud";
 import {
   Mic,
   Pause,
@@ -12,12 +12,13 @@ import {
 import { CardComposer } from "../flashcards/CardComposer";
 import { English } from "./English";
 import { Dialog } from "../../ui/Dialog";
-import { db, message, type Subject, type Library } from "../../storage/library";
+import { message, type Subject, type Library } from "../../storage/library";
 import {
   saveDraft,
   saveNote,
   deleteNote,
   getRecording,
+  getNote,
   listNotes,
   languages,
   type Note,
@@ -289,6 +290,7 @@ function Recorder({
     const { source, subjectId = "" } = start.setup;
     const created = Date.now();
     async function finish(audio: Blob, interrupted: boolean) {
+      if (disposed && cloudEnabled) return;
       if (!audio.size) {
         setWarning("No audio was captured. Try recording again.");
         setState("error");
@@ -500,17 +502,17 @@ export function Notes({
   const [filter, setFilter] = useState("all");
   const [session, setSession] = useState<Session>();
   const [error, setError] = useState("");
-  const result = useLiveQuery(async () => {
+  const result = useStudyQuery(async () => {
     try {
       return await listNotes();
     } catch (err) {
       return message(err);
     }
-  }, []);
+  });
   useEffect(() => {
     if (!initialNote) return;
     let mounted = true;
-    void Promise.all([db.notes.get(initialNote), getRecording(initialNote)])
+    void Promise.all([getNote(initialNote), getRecording(initialNote)])
       .then(([note, recording]) => {
         if (!mounted) return;
         if (note && recording) setSession({ note, audio: recording.audio });
@@ -552,7 +554,10 @@ export function Notes({
         <div>
           <h2>Voice notebook</h2>
           <p>
-            Speak in English, Hindi or Marathi. Recordings stay in this browser.
+            Speak in English, Hindi or Marathi.{" "}
+            {cloudEnabled
+              ? "Recordings are saved to your account."
+              : "Recordings stay in this browser."}
           </p>
         </div>
         <RecordButton

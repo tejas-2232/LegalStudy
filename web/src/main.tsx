@@ -4,7 +4,7 @@ import { Features, FeaturesTeaser } from "./features/Features";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { cloudEnabled, useStudyQuery } from "./storage/cloud";
 import { registerSW } from "virtual:pwa-register";
 import {
   Mic,
@@ -117,7 +117,9 @@ function Today({ data, open }: { data: Library; open: () => void }) {
       </section>
       <p className="privacy">
         <LockKeyhole size={17} />
-        Your materials stay in this browser on this device.
+        {cloudEnabled
+          ? "Your library is private to your Google account."
+          : "Your materials stay in this browser on this device."}
       </p>
     </>
   );
@@ -142,13 +144,13 @@ function App({ account }: { account: ReactNode }) {
   const [modal, setModal] = useState("");
   const [offline, setOffline] = useState("Preparing offline access");
   const [update, setUpdate] = useState<() => void>();
-  const result = useLiveQuery(async () => {
+  const result = useStudyQuery(async () => {
     try {
       return await loadLibrary();
     } catch (e) {
       return message(e);
     }
-  }, []);
+  });
   useEffect(() => {
     function change(event: HashChangeEvent) {
       const previous = new URL(event.oldURL).hash;
@@ -170,7 +172,7 @@ function App({ account }: { account: ReactNode }) {
     function checkOffline() {
       if (serviceWorker?.controller) setOffline("Offline ready");
     }
-    if (import.meta.env.PROD && serviceWorker) {
+    if (!cloudEnabled && import.meta.env.PROD && serviceWorker) {
       serviceWorker.addEventListener("controllerchange", checkOffline);
       const apply = registerSW({
         onOfflineReady: checkOffline,
@@ -224,14 +226,16 @@ function App({ account }: { account: ReactNode }) {
             ))}
           </nav>
           <div className="utilities">
-            <span className="offline" role="status">
-              {offline === "Offline ready" ? (
-                <CloudCheck size={21} />
-              ) : (
-                <CloudOff size={21} />
-              )}
-              {offline}
-            </span>
+            {!cloudEnabled && (
+              <span className="offline" role="status">
+                {offline === "Offline ready" ? (
+                  <CloudCheck size={21} />
+                ) : (
+                  <CloudOff size={21} />
+                )}
+                {offline}
+              </span>
+            )}
             <button
               aria-label="Settings"
               className="icon"
@@ -299,7 +303,7 @@ function App({ account }: { account: ReactNode }) {
       {modal === "settings" && (
         <Dialog title="Settings" close={close}>
           {account}
-          <Backup />
+          {!cloudEnabled && <Backup />}
           <label className="size">
             Default reading size
             <select
@@ -322,23 +326,31 @@ function App({ account }: { account: ReactNode }) {
           {sizeError && (
             <p role="alert">This size will only last for this visit.</p>
           )}
-          <h3>Offline reading</h3>
-          <p>
-            {offline}.{" "}
-            {offline === "Offline ready"
-              ? "You can reopen the app without internet."
-              : "Connect to the internet and reload to prepare the app."}
-          </p>
-          <h3>On this device</h3>
-          <p>
-            Materials and reading positions stay in this browser profile. Keep
-            original files safe. Other devices have separate libraries.
-          </p>
-          <h3>Install LegalStudy</h3>
-          <p>
-            In your browser menu, choose Install app or Add to Home Screen if
-            available. On iPhone, use the Share menu in Safari.
-          </p>
+          {cloudEnabled ? (
+            <p>
+              Connect to the internet to open your library and save changes.
+            </p>
+          ) : (
+            <>
+              <h3>Offline reading</h3>
+              <p>
+                {offline}.{" "}
+                {offline === "Offline ready"
+                  ? "You can reopen the app without internet."
+                  : "Connect to the internet and reload to prepare the app."}
+              </p>
+              <h3>On this device</h3>
+              <p>
+                Materials and reading positions stay in this browser profile.
+                Keep original files safe. Other devices have separate libraries.
+              </p>
+              <h3>Install LegalStudy</h3>
+              <p>
+                In your browser menu, choose Install app or Add to Home Screen
+                if available. On iPhone, use the Share menu in Safari.
+              </p>
+            </>
+          )}
         </Dialog>
       )}
     </>

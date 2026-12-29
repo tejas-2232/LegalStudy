@@ -46,3 +46,7 @@ Use ESLint, Vitest, Testing Library, fake-indexeddb, Playwright and axe-core. Ex
 ## Optional Google account
 
 Supabase Auth handles Google OAuth with PKCE. The browser keeps the session and uses a project-scoped user ID to gate a linked local library in the UI. IndexedDB v6 adds an ownership record without migrating study content. A transaction prevents relinking to a different account. The application still has one library per browser profile and origin. Sign-in alone does not claim it. [Provider and deployment setup](google-sign-in.md).
+
+## Online library pilot
+
+When `VITE_LAWLOOP_CLOUD_LIBRARY=true`, Supabase Auth gates the study workspace. The client uses a per-account repository. Postgres holds versioned study records and authenticated transactional RPCs. Private Storage holds immutable binary and text bodies under account-prefixed paths. RLS gates direct reads and object operations. The app downloads bodies when needed, refreshes metadata on focus and after edits, and uses generation checks for atomic commits. It does not persist cloud study records to IndexedDB. The legacy IndexedDB snapshot is used only during an explicit first transfer and is retained for recovery. [Deployment and verification](cloud-library.md).

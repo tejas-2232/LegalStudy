@@ -10,6 +10,7 @@ import {
   Mic,
   SquarePen,
 } from "lucide-react";
+import { cloudEnabled } from "../storage/cloud";
 import "./features.css";
 
 const features = [
@@ -118,14 +119,20 @@ export function Features({ openSettings }: { openSettings: () => void }) {
             <CloudDownload size={23} aria-hidden="true" />
           </span>
           <div className="featureCopy">
-            <h2>Study offline and keep backups</h2>
+            <h2>
+              {cloudEnabled
+                ? "Study on your phone and laptop"
+                : "Study offline and keep backups"}
+            </h2>
             <p>
-              Check offline readiness, install the app in a supported browser,
-              or download and restore a backup of your materials and review
-              history.
+              {cloudEnabled
+                ? "Sign in with the same Google account to open your private library and continue studying on another device."
+                : "Check offline readiness, install the app in a supported browser, or download and restore a backup of your materials and review history."}
             </p>
             <button className="link" onClick={openSettings}>
-              Open backup and offline settings{" "}
+              {cloudEnabled
+                ? "Open account settings"
+                : "Open backup and offline settings"}{" "}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -141,8 +148,9 @@ export function FeaturesTeaser() {
       <div>
         <h2 id="features-teaser">Explore Lawloop</h2>
         <p>
-          Read and record notes, review flashcards, and keep a backup of your
-          study materials.
+          {cloudEnabled
+            ? "Read, record notes, and review flashcards from your online library."
+            : "Read and record notes, review flashcards, and keep a backup of your study materials."}
         </p>
       </div>
       <a className="secondary" href="#/features">

@@ -1,3 +1,4 @@
+import { cloudEnabled } from "../../storage/cloud";
 import { useState } from "react";
 import {
   Plus,
@@ -154,8 +155,9 @@ export function AddMaterial({
           </label>
           <p className="notice">
             <LockKeyhole size={19} />
-            Saved only in this browser. Anyone using this profile can read your
-            files. Clearing site data removes them. Keep your originals.
+            {cloudEnabled
+              ? "Saved to your private online library."
+              : "Saved only in this browser. Anyone using this profile can read your files. Clearing site data removes them. Keep your originals."}
           </p>
           {error && <p role="alert">{error}</p>}
           <button className="primary">
@@ -304,7 +306,10 @@ function EditMaterial({
       >
         <p>{item.title}</p>
         {deleting ? (
-          <p>This deletes this copy and its reading position. Voice notes stay in Notes and lose their link to this material.</p>
+          <p>
+            This deletes this copy and its reading position. Voice notes stay in
+            Notes and lose their link to this material.
+          </p>
         ) : (
           <label>
             Subject

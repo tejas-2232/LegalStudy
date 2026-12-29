@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Mic } from "lucide-react";
 import { Dialog } from "../../ui/Dialog";
-import { db, message } from "../../storage/library";
+import { message } from "../../storage/library";
 import { languages, type Language } from "../../storage/notes";
 import {
   cardDraftSchema,
+  getCardDraft,
+  putCardDraft,
   personalChoices,
   savePersonalCard,
   type CardDraft,
@@ -56,8 +58,7 @@ export function CardComposer({
 
   useEffect(() => {
     let mounted = true;
-    void db.cardDrafts
-      .get(draftKey)
+    void getCardDraft(draftKey)
       .then((draft) => {
         if (!mounted) return;
         if (draft?.fields.length === labels.length) setFields(draft.fields);
@@ -77,8 +78,7 @@ export function CardComposer({
     const next = fields.map((value, field) => (field === index ? text : value));
     setFields(next);
     setError("");
-    void db.cardDrafts
-      .put({ id: draftKey, fields: next })
+    void putCardDraft(draftKey, next)
       .then(() => setDraftError(""))
       .catch(() =>
         setDraftError(
