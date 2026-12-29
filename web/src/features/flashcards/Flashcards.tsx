@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStudyQuery } from "../../storage/cloud";
 import { message, type Library } from "../../storage/library";
-import {
-  dueAt,
-  ratings,
-  recordReview,
-  type Review,
-} from "../../storage/reviews";
+import { ratings, recordReview, scheduleCards } from "../../storage/reviews";
 import {
   personalChoices,
   loadFlashcardData,
@@ -102,23 +97,12 @@ export default function Flashcards({ data }: { data: Library }) {
     ...new Set([...subjects, ...personalCards.map((card) => card.subject)]),
   ];
 
-  const byCard = new Map<string, Review[]>();
-  for (const review of reviews) {
-    const history = byCard.get(review.cardId);
-    if (history) history.push(review);
-    else byCard.set(review.cardId, [review]);
-  }
   const deck = allCards.filter(
     (card) =>
       (!subject || card.subject === subject) &&
       (!set || String(card.set) === set),
   );
-  const scheduled = deck
-    .map((card) => ({
-      card,
-      due: dueAt(byCard.get(card.id) ?? []),
-    }))
-    .sort((a, b) => a.due - b.due);
+  const scheduled = scheduleCards(deck, reviews).sort((a, b) => a.due - b.due);
   const due = scheduled.filter((item) => item.due <= now);
   const card = allCards.find((card) => card.id === (practiceId ?? active?.id));
   const correct = card?.choices.find((choice) => choice.correct);
@@ -236,8 +220,9 @@ export default function Flashcards({ data }: { data: Library }) {
         </select>
       </label>
       <p>
-        {due.length} due · {deck.filter((item) => byCard.has(item.id)).length}{" "}
-        of {deck.length} studied
+        {due.length} due ·{" "}
+        {scheduled.filter(({ history }) => history.length > 0).length} of{" "}
+        {deck.length} studied
       </p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
@@ -373,8 +358,8 @@ export default function Flashcards({ data }: { data: Library }) {
         <button
           className="primary"
           onClick={() => {
-            const id = due[0].card.id;
-            setActive({ id, count: byCard.get(id)?.length ?? 0 });
+            const { card, history } = due[0];
+            setActive({ id: card.id, count: history.length });
             setNotice("");
             setError("");
           }}

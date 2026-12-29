@@ -2,7 +2,7 @@
 
 ## Current navigation
 
-Today, Library, Notes, Flashcards and Features use a bottom bar on phones and a top bar on wider screens. Subjects is accessible from Features and Library on all screen sizes. Today links to the Features directory, which describes the current tools and provides shortcuts. Settings opens from the header and from Features. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
+Today, Library, Notes, Flashcards and Features use a bottom bar on phones and a top bar on wider screens. Subjects is accessible from Features and Library on all screen sizes. Today shows the most recent reading, cards due, and how many different cards the learner reviewed in the last seven days. It also links to the Features directory. Settings opens from the header and from Features. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
 
 ## Planned navigation
 
@@ -10,7 +10,7 @@ Four persistent destinations in a bottom bar on phones and a labelled side rail 
 
 | Destination | Children and primary actions |
 |---|---|
-| Today / | First use shows Add study material and a short local-storage explanation. Returning learners see Review N due and Continue reading with title and location. When none are due, show next review and continue reading. |
+| Today / | Open the last reading at its saved location, check the due count, or see how many distinct cards were reviewed over the last seven days. New learners can add material or open the Library. |
 | Library /library | Search, subject filter, manage subjects, add PDF or paste text → title and subject → reader /read/:id → go to location, zoom, text view when available, add note or card. |
 | Notes /notes | Search and filter → note /notes/:id → edit, open source, make card or confirm deletion. New note also works without a source. |
 | Review /review | Due list summary and subject choice → session → completion. Manage cards → create, edit, view archived or restore. Keep the answer hidden from assistive technology until revealed. |

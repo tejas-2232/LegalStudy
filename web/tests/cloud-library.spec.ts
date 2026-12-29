@@ -250,9 +250,21 @@ test("transfer a browser library, read and verify it on another device, and pres
     page.getByRole("heading", { name: "Continue reading" }),
   ).toBeVisible();
   expect(remote.records).toHaveLength(6);
+  await expect(
+    page
+      .getByRole("region", { name: "Cards due" })
+      .getByText("25", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Reviewed this week" })
+      .getByText("1", { exact: true }),
+  ).toBeVisible();
 
   const second = await browser.newContext({
     viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
   });
   try {
     await mockApi(second, remote);
@@ -265,7 +277,17 @@ test("transfer a browser library, read and verify it on another device, and pres
     );
     const phone = await second.newPage();
     await phone.goto(baseURL!);
-    await phone.getByRole("link", { name: /Contracts PDF.*Page 2/ }).click();
+    await expect(
+      phone
+        .getByRole("region", { name: "Cards due" })
+        .getByText("25", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      phone
+        .getByRole("region", { name: "Reviewed this week" })
+        .getByText("1", { exact: true }),
+    ).toBeVisible();
+    await phone.getByRole("link", { name: /Contracts PDF.*Page 2/ }).tap();
     await expect(phone.getByLabel("Page", { exact: true })).toHaveValue("2");
     await expect(phone.getByText("Position saved")).toBeVisible();
 

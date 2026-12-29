@@ -30,6 +30,22 @@ export function dueAt(history: Review[]): number {
   return card.due.getTime();
 }
 
+export function scheduleCards<Card extends { id: string }>(
+  cards: Card[],
+  reviews: Review[],
+) {
+  const histories = new Map<string, Review[]>();
+  for (const review of reviews) {
+    const history = histories.get(review.cardId);
+    if (history) history.push(review);
+    else histories.set(review.cardId, [review]);
+  }
+  return cards.map((card) => {
+    const history = histories.get(card.id) ?? [];
+    return { card, history, due: dueAt(history) };
+  });
+}
+
 export async function recordReview(
   cardId: string,
   rating: Grade,
