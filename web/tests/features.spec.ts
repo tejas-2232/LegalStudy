@@ -18,11 +18,47 @@ test("find app features on Today and use their shortcuts offline", async ({
     .getByRole("link", { name: "Features" });
   await expect(tab).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".featureGrid article")).toHaveCount(9);
-  for (const width of [320, 900, 1051, 1181, 1281, 1366]) {
+  for (const width of [320, 900, 1051, 1144, 1281, 1366]) {
     await page.setViewportSize({ width, height: 800 });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(width);
+  }
+  for (const width of [1144, 1281, 1366]) {
+    await page.setViewportSize({ width, height: 864 });
+    await expect
+      .poll(() =>
+        page.locator(".offline").evaluate((status) => {
+          const text = [...status.childNodes].find(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          );
+          if (!text) return false;
+          const range = document.createRange();
+          range.selectNode(text);
+          const rects = range.getClientRects();
+          return (
+            rects.length === 1 &&
+            rects[0].right <= status.getBoundingClientRect().right + 1
+          );
+        }),
+      )
+      .toBe(true);
+    await expect
+      .poll(() =>
+        page
+          .locator(".featureTile")
+          .evaluateAll((tiles) =>
+            tiles.every(
+              (tile) =>
+                getComputedStyle(tile).overflowY === "visible" &&
+                getComputedStyle(tile, "::after").content === "none" &&
+                tile.scrollHeight <= tile.clientHeight + 1 &&
+                tile.clientHeight < 300,
+            ),
+          ),
+      )
+      .toBe(true);
   }
   await page.setViewportSize({ width: 320, height: 700 });
   const results = await new AxeBuilder({ page })

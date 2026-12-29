@@ -18,6 +18,7 @@
 
 .featureTile {
   display: grid;
+  align-content: start;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   padding: clamp(14px, 3vw, 22px);
@@ -84,6 +85,10 @@
     display: grid;
     grid-template-columns: 1fr auto;
     padding-block: 8px;
+  }
+
+  .bar .brand {
+    justify-self: start;
   }
 
   .bar .utilities {
