@@ -1,4 +1,5 @@
 import Flashcards from "./features/flashcards/Flashcards";
+import { Features, FeaturesTeaser } from "./features/Features";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import {
   House,
   LibraryBig,
   Folders,
+  Compass,
   Settings,
   Layers,
   CloudCheck,
@@ -41,6 +43,7 @@ const links = [
   { path: "/notes", label: "Notes", icon: Mic },
   { path: "/flashcards", label: "Flashcards", icon: Layers },
   { path: "/subjects", label: "Subjects", icon: Folders },
+  { path: "/features", label: "Features", icon: Compass },
 ];
 
 function Today({ data, open }: { data: Library; open: () => void }) {
@@ -95,6 +98,7 @@ function Today({ data, open }: { data: Library; open: () => void }) {
           </a>
         </section>
       )}
+      <FeaturesTeaser />
       <section className="guides">
         <h2>Study guides</h2>
         <div className="cards">
@@ -152,7 +156,8 @@ function App() {
       setBack(
         previous.startsWith("#/library") ||
           previous.startsWith("#/notes") ||
-          previous === "#/flashcards"
+          previous === "#/flashcards" ||
+          previous === "#/features"
           ? previous
           : "#/",
       );
@@ -241,7 +246,9 @@ function App() {
         {update && (
           <button onClick={update}>Update available — reload app</button>
         )}
-        {!data ? (
+        {section === "features" ? (
+          <Features openSettings={() => setModal("settings")} />
+        ) : !data ? (
           <p role="status">
             {typeof result === "string" ? result : "Opening library…"}
           </p>
