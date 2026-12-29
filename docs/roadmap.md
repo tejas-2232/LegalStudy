@@ -93,3 +93,5 @@ The signed-out experience now uses the same Lawloop welcome layout for cloud acc
 The online setup now offers a browser-only study option while a transfer is pending or has failed. Settings can reopen transfer setup. Regression coverage exercises a failed online read, a rejected transfer, local edits and backup access, and a successful retry carrying the local edits into the online library.
 
 When Google sign-in is configured, a signed-out learner can start it directly from Today in browser mode. Chromium verified the button at 320, 390 and 1440 CSS pixels and completed an OAuth callback with a simulated provider.
+
+The upload correction resolves PostgreSQL error 42702 on the Supabase Storage schema. The original function reproduced the failure in PostgreSQL 17 with the Storage owner column present. The replacement passed upload, account isolation and transfer verification checks. Browser-mode navigation now checks for the current production page when connected, and PDF reader loading errors identify the failed step.

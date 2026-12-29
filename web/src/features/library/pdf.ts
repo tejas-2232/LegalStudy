@@ -53,6 +53,6 @@ export async function inspectPdf(data: ArrayBuffer) {
     );
   } finally {
     clearTimeout(timeout);
-    await task.destroy();
+    await task.destroy().catch(() => {});
   }
 }

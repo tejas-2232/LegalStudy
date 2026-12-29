@@ -191,11 +191,26 @@ function App({
     }
     window.addEventListener("hashchange", change);
     const serviceWorker = navigator.serviceWorker;
+    let previousController = serviceWorker?.controller;
     function checkOffline() {
       if (serviceWorker?.controller) setOffline("Offline ready");
     }
+    function onControllerChange() {
+      const controller = serviceWorker?.controller;
+      if (
+        previousController &&
+        controller &&
+        previousController !== controller
+      ) {
+        setOffline("Update ready");
+        setUpdate(() => () => location.reload());
+      } else {
+        checkOffline();
+      }
+      previousController = controller;
+    }
     if (!cloudEnabled && import.meta.env.PROD && serviceWorker) {
-      serviceWorker.addEventListener("controllerchange", checkOffline);
+      serviceWorker.addEventListener("controllerchange", onControllerChange);
       const apply = registerSW({
         onOfflineReady: checkOffline,
         onNeedRefresh: () => setUpdate(() => () => void apply(true)),
@@ -205,7 +220,10 @@ function App({
     } else setOffline("Offline unavailable");
     return () => {
       window.removeEventListener("hashchange", change);
-      serviceWorker?.removeEventListener("controllerchange", checkOffline);
+      serviceWorker?.removeEventListener(
+        "controllerchange",
+        onControllerChange,
+      );
     };
   }, []);
   const [, section, id, anchor] = route.split("/");

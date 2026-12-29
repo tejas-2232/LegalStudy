@@ -202,7 +202,11 @@ export async function addMaterial(
     throw new LibraryError("Add some text or choose a non-empty PDF.");
   if (blob.size > 20 * MB)
     throw new LibraryError("Choose a file smaller than 20 MB.");
-  const data = await blob.arrayBuffer();
+  const data = await blob.arrayBuffer().catch(() => {
+    throw new LibraryError(
+      "Could not read the selected file. Save a copy on this device and choose it again.",
+    );
+  });
   const hash = await digestBytes(data);
   const content = text
     ? source
@@ -221,8 +225,12 @@ export async function addMaterial(
   } else {
     if (!new TextDecoder().decode(data.slice(0, 1024)).includes("%PDF-"))
       throw new LibraryError("Invalid PDF. Choose another file.");
-    const { inspectPdf } = await import("../features/library/pdf");
-    count = await inspectPdf(data);
+    const pdf = await import("../features/library/pdf").catch(() => {
+      throw new LibraryError(
+        "The PDF reader could not load. Reload Lawloop, then choose the file again.",
+      );
+    });
+    count = await pdf.inspectPdf(data);
   }
   const id = crypto.randomUUID();
   const row: Material = {

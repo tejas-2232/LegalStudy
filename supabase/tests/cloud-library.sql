@@ -32,7 +32,7 @@ begin
     raise exception 'Missing upload was accepted';
   exception when invalid_parameter_value then null;
   end;
-  insert into storage.objects values ('lawloop-library', path);
+  insert into storage.objects (bucket_id, name) values ('lawloop-library', path);
   if public.lawloop_write_library(owner, 1, changes, '[]', phone) <> 2 then
     raise exception 'Expected transfer into empty library';
   end if;
@@ -75,7 +75,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    insert into storage.objects values ('lawloop-library', other::text || '/note/example/' || repeat('b', 64));
+    insert into storage.objects (bucket_id, name) values ('lawloop-library', other::text || '/note/example/' || repeat('b', 64));
     raise exception 'Cross-account upload was accepted';
   exception when insufficient_privilege then null;
   end;

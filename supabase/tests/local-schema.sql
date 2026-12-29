@@ -11,7 +11,10 @@ create table storage.buckets (
   id text primary key, name text not null, public boolean not null, file_size_limit bigint
 );
 create table storage.objects (
-  bucket_id text references storage.buckets(id), name text, primary key (bucket_id, name)
+  bucket_id text references storage.buckets(id),
+  name text,
+  owner uuid,
+  primary key (bucket_id, name)
 );
 create function storage.foldername(name text) returns text[] language sql immutable as $$
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
