@@ -29,6 +29,8 @@ async function mockApi(
     sourceDevice: string | null;
     verifiedAt: string | null;
     corrupt: boolean;
+    readUnavailable?: boolean;
+    writeError?: string;
     records: Row[];
     files: Map<string, { bytes: Buffer; type: string }>;
   },
@@ -41,7 +43,8 @@ async function mockApi(
     const json = (value: unknown, status = 200) =>
       route.fulfill({ json: value, status });
     if (path === "/auth/v1/logout") return route.fulfill({ status: 204 });
-    if (path.endsWith("/lawloop_read_library"))
+    if (path.endsWith("/lawloop_read_library")) {
+      if (state.readUnavailable) return json({ code: "08006" }, 503);
       return json(
         owner && state.generation
           ? {
@@ -52,7 +55,9 @@ async function mockApi(
             }
           : null,
       );
+    }
     if (path.endsWith("/lawloop_write_library")) {
+      if (state.writeError) return json({ code: state.writeError }, 400);
       const args = req.postDataJSON();
       if (!owner || args.expected_owner !== account)
         return json({ code: "42501" }, 403);
@@ -335,8 +340,88 @@ test("transfer a browser library, read and verify it on another device, and pres
     await expect(
       page.getByRole("button", { name: "Upload my library" }),
     ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Keep studying on this browser" }),
+    ).toHaveCount(0);
     await expect(page.getByText("Contracts PDF")).toHaveCount(0);
   } finally {
     await second.close();
   }
+});
+
+test("continue on this browser when online setup or transfer fails, then retry with local edits", async ({
+  context,
+  page,
+}) => {
+  const remote = {
+    generation: 0,
+    sourceDevice: null,
+    verifiedAt: null,
+    records: [] as Row[],
+    corrupt: false,
+    files: new Map(),
+    readUnavailable: true,
+    writeError: "23514",
+  };
+  await mockApi(context, remote);
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await seedLegacy(page);
+  await page.evaluate(({ key, auth }) => localStorage.setItem(key, auth), {
+    key: sessionKey,
+    auth: session(account),
+  });
+  await page.reload();
+  await expect(page.getByRole("alert")).toHaveText(
+    /Could not reach your online library/,
+  );
+  const keepStudying = page.getByRole("button", {
+    name: "Keep studying on this browser",
+  });
+  await keepStudying.click();
+  await expect(
+    page.getByRole("link", { name: /Contracts PDF.*Page 2/ }),
+  ).toBeVisible();
+  expect(remote.files.size).toBe(0);
+  expect(remote.generation).toBe(0);
+
+  await page.getByRole("button", { name: "Add material" }).click();
+  await page.getByRole("button", { name: "Paste text" }).click();
+  await page.getByLabel("Title").fill("Reading saved here");
+  await page
+    .getByLabel("Study text")
+    .fill("Saved while online setup was unavailable.");
+  await page.getByRole("button", { name: "Save and read" }).click();
+  await expect(page.getByText("Position saved")).toBeVisible();
+  await openSettings(page);
+  await expect(
+    page.getByRole("button", { name: "Download full backup" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Studying on this browser" }),
+  ).toBeVisible();
+
+  remote.readUnavailable = false;
+  await page.getByRole("button", { name: "Open online library setup" }).click();
+  const upload = page.getByRole("button", { name: "Upload my library" });
+  await upload.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Could not save your online library. Supabase error 23514.",
+  );
+  expect(remote.generation).toBe(0);
+
+  await keepStudying.click();
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await expect(page.getByText("Reading saved here")).toBeVisible();
+  await openSettings(page);
+  await page.getByRole("button", { name: "Open online library setup" }).click();
+  remote.writeError = "";
+  await upload.click();
+  await expect(page.getByText("Reading saved here")).toBeVisible();
+  expect(remote.generation).toBe(1);
+  expect(
+    remote.records.filter(({ entry }) => entry.kind === "document"),
+  ).toHaveLength(2);
 });

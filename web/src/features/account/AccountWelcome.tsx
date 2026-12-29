@@ -10,6 +10,36 @@ export function AccountWelcome({
   children: ReactNode;
 }) {
   return (
+    <AccountPage
+      title={online ? "Your study library" : "Welcome back"}
+      intro={
+        online
+          ? "Sign in with Google to read, review flashcards, and pick up where you left off."
+          : "Sign in with the Google account you linked to this library to continue studying."
+      }
+      note={
+        online
+          ? "Open your library on your phone or laptop with the same account."
+          : "Your study materials are still saved in this browser."
+      }
+    >
+      {children}
+    </AccountPage>
+  );
+}
+
+export function AccountPage({
+  title,
+  intro,
+  note,
+  children,
+}: {
+  title: string;
+  intro?: ReactNode;
+  note: string;
+  children: ReactNode;
+}) {
+  return (
     <main className="accountWelcome" aria-labelledby="account-welcome-title">
       <section className="accountWelcomeCard">
         <div className="accountWelcomeContent">
@@ -19,22 +49,12 @@ export function AccountWelcome({
             </div>
             <span>Lawloop</span>
           </div>
-          <h1 id="account-welcome-title">
-            {online ? "Your study library" : "Welcome back"}
-          </h1>
-          <p className="accountWelcomeIntro">
-            {online
-              ? "Sign in with Google to read, review flashcards, and pick up where you left off."
-              : "Sign in with the Google account you linked to this library to continue studying."}
-          </p>
+          <h1 id="account-welcome-title">{title}</h1>
+          {intro && <p className="accountWelcomeIntro">{intro}</p>}
           <div className="accountWelcomeActions">{children}</div>
           <p className="accountWelcomeNote">
             <LockKeyhole size={19} aria-hidden="true" />
-            <span>
-              {online
-                ? "Open your library on your phone or laptop with the same account."
-                : "Your study materials are still saved in this browser."}
-            </span>
+            <span>{note}</span>
           </p>
         </div>
         <div className="accountWelcomeArt" aria-hidden="true" />

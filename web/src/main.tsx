@@ -4,7 +4,7 @@ import { Features, FeaturesTeaser } from "./features/Features";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
-import { cloudEnabled, useStudyQuery } from "./storage/cloud";
+import { cloudEnabled, useOnlineStudy, useStudyQuery } from "./storage/cloud";
 import { registerSW } from "virtual:pwa-register";
 import {
   Mic,
@@ -46,6 +46,7 @@ const links = [
 ];
 
 function Today({ data, open }: { data: Library; open: () => void }) {
+  const online = useOnlineStudy();
   const now = new Date();
   const hour = now.getHours();
   const last = data.positions[0];
@@ -117,7 +118,7 @@ function Today({ data, open }: { data: Library; open: () => void }) {
       </section>
       <p className="privacy">
         <LockKeyhole size={17} />
-        {cloudEnabled
+        {online
           ? "Your library is private to your Google account."
           : "Your materials stay in this browser on this device."}
       </p>
@@ -126,6 +127,7 @@ function Today({ data, open }: { data: Library; open: () => void }) {
 }
 
 function App({ account }: { account: ReactNode }) {
+  const online = useOnlineStudy();
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
   const [back, setBack] = useState("#/");
   const [query, setQuery] = useState("");
@@ -303,7 +305,7 @@ function App({ account }: { account: ReactNode }) {
       {modal === "settings" && (
         <Dialog title="Settings" close={close}>
           {account}
-          {!cloudEnabled && <Backup />}
+          {!online && <Backup />}
           <label className="size">
             Default reading size
             <select
@@ -326,11 +328,12 @@ function App({ account }: { account: ReactNode }) {
           {sizeError && (
             <p role="alert">This size will only last for this visit.</p>
           )}
-          {cloudEnabled ? (
+          {online && (
             <p>
               Connect to the internet to open your library and save changes.
             </p>
-          ) : (
+          )}
+          {!cloudEnabled && (
             <>
               <h3>Offline reading</h3>
               <p>

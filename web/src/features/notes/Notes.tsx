@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { cloudEnabled, useStudyQuery } from "../../storage/cloud";
+import {
+  cloudEnabled,
+  useOnlineStudy,
+  useStudyQuery,
+} from "../../storage/cloud";
 import {
   Mic,
   Pause,
@@ -496,6 +500,7 @@ export function Notes({
   data: Library;
   initialNote?: string;
 }) {
+  const online = useOnlineStudy();
   const [language, setLanguage] = useState(languagePreference);
   const [captions, setCaptions] = useState(false);
   const [query, setQuery] = useState("");
@@ -555,7 +560,7 @@ export function Notes({
           <h2>Voice notebook</h2>
           <p>
             Speak in English, Hindi or Marathi.{" "}
-            {cloudEnabled
+            {online
               ? "Recordings are saved to your account."
               : "Recordings stay in this browser."}
           </p>
