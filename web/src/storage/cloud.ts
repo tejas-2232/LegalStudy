@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { z } from "zod";
 import { libraryEntry, type Entry } from "./recordSchema";
 import type { RecordData } from "./backup";
+import { searchContractAct } from "./contractSearch";
 
 export const cloudEnabled =
   import.meta.env.VITE_LAWLOOP_CLOUD_LIBRARY === "true";
@@ -111,6 +112,10 @@ export class CloudLibrary {
     private readonly client: SupabaseClient,
     readonly owner: string,
   ) {}
+
+  searchContractAct(query: string, signal: AbortSignal) {
+    return searchContractAct(this.client, query, signal);
+  }
 
   read(): Promise<Remote | null> {
     if (this.pending) return this.pending;

@@ -1,6 +1,7 @@
 import { AccountGate } from "./features/account/Account";
 import Flashcards from "./features/flashcards/Flashcards";
 import { Features } from "./features/Features";
+import { ContractSearch } from "./features/contract-search/ContractSearch";
 import { Today } from "./features/today/Today";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
@@ -188,6 +189,12 @@ function App({
         )}
         {section === "features" ? (
           <Features openSettings={() => setModal("settings")} />
+        ) : section === "contract-act" ? (
+          online ? (
+            <ContractSearch />
+          ) : (
+            <p>Open your online library to search the Indian Contract Act.</p>
+          )
         ) : !data ? (
           <p role="status">
             {typeof result === "string" ? result : "Opening library…"}

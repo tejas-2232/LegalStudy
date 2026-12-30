@@ -109,3 +109,9 @@ Local Chromium checks reopened a PDF at page two and showed the new totals after
 [Set 3](semester-1-question-bank.md#set-3) adds 15 original questions, three per paper, to reach 40 curated questions. The new material maps to syllabus PDF pages 35–41. The bank links each answer to the statute or constitutional text checked at its citation. **Check answer** reveals the correct choice, a short explanation and the source link. Set filters use the existing review and practice modes, and scheduled reviews retain the existing question IDs.
 
 The source verification checked every link and compared the cited provisions with the explanations. Local Chromium tests at 1440px and in a touch-enabled 390px browser covered the subject filters, all 15 answer reveals, and a practice session that preserved the saved review history. The production build, lint, and 15 unit tests passed.
+
+## Legal retrieval Phase 1 · Law of Contract
+
+The online library now has a search page for 30 checked excerpts from the Indian Contract Act, 1872. Search by provision number or English keywords and open the cited page of the pinned India Code PDF. The corpus is based on the Act topics in the L104 syllabus and is independent of learner uploads. PostgreSQL 17 tests verify section and clause lookups, search queries, citation metadata and account access. Chromium covers keyboard use at 1440px and touch at 390px, as well as missing setup, malformed citation and empty result handling.
+
+Release requires applying the new SQL migration and checking the hosted feature on the target phone and laptop. The corpus covers selected excerpts only. Any model-backed answers, additional Acts, or use of private study materials require their own approval and verification. [Release and smoke-check steps](contract-act-search.md)

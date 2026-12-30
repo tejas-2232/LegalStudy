@@ -9,6 +9,7 @@ import {
   LibraryBig,
   Mic,
   SquarePen,
+  Search,
 } from "lucide-react";
 import { cloudEnabled, useOnlineStudy } from "../storage/cloud";
 import "./features.css";
@@ -116,6 +117,22 @@ export function Features({ openSettings }: { openSettings: () => void }) {
               </div>
             </article>
           ),
+        )}
+        {online && (
+          <article className="featureTile" data-tone="paper">
+            <span className="featureIcon">
+              <Search size={23} aria-hidden="true" />
+            </span>
+            <div className="featureCopy">
+              <h2>Search the Indian Contract Act</h2>
+              <p>
+                Find a provision by section or topic and open its source page.
+              </p>
+              <a href="#/contract-act">
+                Search the Act <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+          </article>
         )}
         <article className="featureTile" data-tone="sage">
           <span className="featureIcon">
