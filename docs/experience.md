@@ -4,6 +4,12 @@
 
 Today, Library, Notes, Flashcards and Features use a bottom bar on phones and a top bar on wider screens. Subjects is accessible from Features and Library on all screen sizes. Today shows the most recent reading, cards due, and how many different cards the learner reviewed in the last seven days. It also links to the Features directory. Settings opens from the header and from Features. The Notes dialog and reader share the recorder. A short recording can be saved with an automatic title. Show the original player during review, allow discarding the English draft independently, and keep the save action within reach. [Voice walkthrough](README.md#try-the-voice-notebook).
 
+## Guided tour
+
+Today invites learners to take a four-step tour of reading, voice notes, flashcards and daily progress. It opens as a page with large controls for moving forward, going back or skipping. The final step can open the built-in Bare Act reading guide so a learner can try the reader without uploading a file. Features always links to the tour. Dismissing or finishing hides the invitation in the current browser profile. The app stores only that preference on the device, so another browser can show the invitation.
+
+Moodle’s learner tours provide explicit Next, End and Reset controls. VS Code makes its walkthroughs available from a Welcome surface. GitHub Skills shows learners a short sequence of tasks and gives them real work to try. Lawloop uses those patterns with an optional invitation, a visible step count, a replay entry in Features and a real reading at the end. [Moodle user tours](https://github.com/moodle/moodle/blob/main/public/admin/tool/usertours/lang/en/tool_usertours.php) · [VS Code walkthroughs](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts) · [GitHub Skills](https://github.com/skills/introduction-to-github)
+
 ## Planned navigation
 
 Four persistent destinations in a bottom bar on phones and a labelled side rail on wide screens. Settings is reachable from the header. Keep the same names and order across sizes. Browser Back restores the previous filter, scroll position and focus. Use client-side hash routes with opaque IDs so static hosting supports reloads.

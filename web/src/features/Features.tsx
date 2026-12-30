@@ -3,6 +3,7 @@ import {
   BookOpen,
   ClipboardList,
   CloudDownload,
+  Compass,
   Folders,
   Languages,
   Layers,
@@ -100,6 +101,9 @@ export function Features({ openSettings }: { openSettings: () => void }) {
         <p>
           Open your study tools, from reading a case to practising for exams.
         </p>
+        <a className="secondary tourEntry" href="#/tour">
+          <Compass size={19} aria-hidden="true" /> Take the tour
+        </a>
       </div>
       <div className="featureGrid">
         {features.map(

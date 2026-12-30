@@ -1,0 +1,105 @@
+.tourInvite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid #ceded3;
+  border-radius: 16px;
+  background: #edf4ee;
+}
+
+.tourInviteCopy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tourInvite h2 {
+  font-size: 1.3rem;
+  margin-bottom: 2px;
+}
+
+.tourIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--green);
+  background: #fffefa;
+}
+
+.tourActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tourQuietAction {
+  padding-inline: 12px;
+}
+
+.tourQuietAction:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tourEntry {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.tour {
+  max-width: 740px;
+  margin-inline: auto;
+  border: 1px solid #d6ded4;
+  border-radius: 20px;
+  background: #fffefa;
+  box-shadow: 0 3px 12px #213e3510;
+  overflow: hidden;
+}
+
+.tourProgress {
+  padding: 14px clamp(16px, 4vw, 32px);
+  color: var(--green);
+  font-weight: 650;
+}
+
+.tourStep {
+  padding: clamp(16px, 4vw, 32px);
+  background: #e8f1ea;
+  border-block: 1px solid #d6ded4;
+}
+
+.tourStep[data-step="1"] {
+  background: #f8efdd;
+}
+
+.tourStep[data-step="2"] {
+  background: #e8f0f6;
+}
+
+.tourStep h1 {
+  margin-block: 12px 8px;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.tourStep p {
+  max-width: 54ch;
+  color: var(--ink);
+}
+
+.tourControls {
+  padding: clamp(16px, 4vw, 24px) clamp(16px, 4vw, 32px);
+}
+
+@media (max-width: 420px) {
+  .tourInvite .tourActions {
+    width: 100%;
+  }
+}

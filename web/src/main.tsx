@@ -3,6 +3,7 @@ import Flashcards from "./features/flashcards/Flashcards";
 import { Features } from "./features/Features";
 import { ContractSearch } from "./features/contract-search/ContractSearch";
 import { Today } from "./features/today/Today";
+import { Tour } from "./features/tour/Tour";
 import { Backup } from "./features/Backup";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type ReactNode } from "react";
@@ -37,6 +38,8 @@ const links = [
   { path: "/features", label: "Features", icon: Compass },
 ];
 
+const tourPreference = "lawloop.study-tour.v1.hidden";
+
 function App({
   account,
   signInAction,
@@ -48,6 +51,13 @@ function App({
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
   const [back, setBack] = useState("#/");
   const [query, setQuery] = useState("");
+  const [showTourInvite, setShowTourInvite] = useState(() => {
+    try {
+      return localStorage.getItem(tourPreference) !== "1";
+    } catch {
+      return true;
+    }
+  });
   const [size, setSize] = useState(() => {
     try {
       return (
@@ -131,6 +141,14 @@ function App({
   const item = data && [...data.materials, ...guides].find((m) => m.id === id);
   const open = () => setModal("add");
   const close = () => setModal("");
+  const dismissTour = () => {
+    setShowTourInvite(false);
+    try {
+      localStorage.setItem(tourPreference, "1");
+    } catch {
+      // Keep the invitation hidden for this visit when storage is unavailable.
+    }
+  };
   return (
     <>
       <a
@@ -189,6 +207,8 @@ function App({
         )}
         {section === "features" ? (
           <Features openSettings={() => setModal("settings")} />
+        ) : section === "tour" ? (
+          <Tour dismiss={dismissTour} />
         ) : section === "contract-act" ? (
           online ? (
             <ContractSearch />
@@ -233,7 +253,12 @@ function App({
             setQuery={setQuery}
           />
         ) : (
-          <Today data={data} open={open} signInAction={signInAction} />
+          <Today
+            data={data}
+            open={open}
+            signInAction={signInAction}
+            dismissTour={showTourInvite ? dismissTour : undefined}
+          />
         )}
       </main>
       {modal === "add" && data && (
