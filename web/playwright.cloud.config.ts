@@ -9,7 +9,11 @@ const accountEnv = {
 export default defineConfig({
   ...settings,
   testIgnore: [],
-  testMatch: ["cloud-library.spec.ts", "account-welcome.spec.ts"],
+  testMatch: [
+    "cloud-library.spec.ts",
+    "account-welcome.spec.ts",
+    "contract-search.spec.ts",
+  ],
   outputDir: "test-results/cloud",
   use: { ...settings.use, baseURL: "http://localhost:4174" },
   webServer: [

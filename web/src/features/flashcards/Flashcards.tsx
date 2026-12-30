@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useStudyQuery } from "../../storage/cloud";
+import { useOnlineStudy, useStudyQuery } from "../../storage/cloud";
 import { message, type Library } from "../../storage/library";
 import { ratings, recordReview, scheduleCards } from "../../storage/reviews";
 import {
@@ -37,6 +37,7 @@ function personalDeckCard(card: PersonalCard): DeckCard {
 }
 
 export default function Flashcards({ data }: { data: Library }) {
+  const online = useOnlineStudy();
   const [set, setSet] = useState("");
   const [subject, setSubject] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -185,6 +186,11 @@ export default function Flashcards({ data }: { data: Library }) {
         Flashcards
       </h1>
       <p>KBCNMU three-year LL.B. · Semester I practice</p>
+      {online && (
+        <a className="link" href="#/contract-act">
+          Search the Indian Contract Act
+        </a>
+      )}
       <label>
         Subject
         <select

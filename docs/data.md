@@ -78,3 +78,9 @@ Backup v2 includes review events. The importer accepts v1 backups as well. Resto
 IndexedDB v5 adds confirmed personal cards and resumable local text drafts. Each card has a question, one correct answer, three different distractors, a stable ID, a subject label and source metadata. A saved voice note can supply its English text for the answer. Recording individual fields reuses the on-device speech worker. The first use requires the model assets, unless already cached. Playback of the most recent dictated field is available in the editor. Temporary audio is discarded when the editor closes. Review the transcript before saving.
 
 After saving, My cards uses the same FSRS review events as the curated deck. Practice does not create review events. Backup v3 carries the cards, source IDs, retained excerpts and review events. The reader and note links are available when those records exist. A card stays usable when its source is unavailable. V1 and v2 backups remain readable. In-progress text drafts are local and excluded from backups.
+
+## Contract Act search
+
+Authenticated `POST /rest/v1/rpc/lawloop_search_contract_act` accepts `{"search_text":"Section 71"}` with up to 160 characters. A successful response is a JSON array of at most eight excerpts. Each row has `reference`, `heading`, `excerpt`, `pdf_page` and `source_url`. An unsupported query yields an empty array. The fixed source link and its page anchor must agree with the cited page in the response.
+
+The corpus uses the provision reference as its key. The section number lets a bare lookup such as `2` retrieve all indexed clauses of that section. English full-text search weights editorial headings and keywords ahead of the quoted passage. Results with equal rank sort by section number and reference. Learner sessions can only access the corpus through the search function. [Corpus and verification](contract-act-search.md)

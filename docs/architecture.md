@@ -50,3 +50,7 @@ Supabase Auth handles Google OAuth with PKCE. The browser keeps the session and 
 ## Online library pilot
 
 When `VITE_LAWLOOP_CLOUD_LIBRARY=true`, Supabase Auth gates the study workspace. The client uses a per-account repository. Postgres holds versioned study records and authenticated transactional RPCs. Private Storage holds immutable binary and text bodies under account-prefixed paths. RLS gates direct reads and object operations. The app downloads bodies when needed, refreshes metadata on focus and after edits, and uses generation checks for atomic commits. It does not persist cloud study records to IndexedDB. The legacy IndexedDB snapshot is used only during an explicit first transfer and is retained for recovery. [Deployment and verification](cloud-library.md).
+
+## Contract Act retrieval
+
+The signed-in online workspace calls a read-only RPC through the existing Supabase client. PostgreSQL handles exact provision lookups and ranks keyword results with indexed full-text search. The corpus lives in its own table with no direct client access. The function reads only that table. It receives only the query the learner submits, and the application does not save queries. Opening a citation navigates to the pinned public PDF on its host. This phase requires no model, embeddings or separate server. [Coverage, source and deployment](contract-act-search.md)
