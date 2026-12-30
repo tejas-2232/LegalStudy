@@ -54,3 +54,7 @@ When `VITE_LAWLOOP_CLOUD_LIBRARY=true`, Supabase Auth gates the study workspace.
 ## Contract Act retrieval
 
 The signed-in online workspace calls a read-only RPC through the existing Supabase client. PostgreSQL handles exact provision lookups and ranks keyword results with indexed full-text search. The corpus lives in its own table with no direct client access. The function reads only that table. It receives only the query the learner submits, and the application does not save queries. Opening a citation navigates to the pinned public PDF on its host. This phase requires no model, embeddings or separate server. [Coverage, source and deployment](contract-act-search.md)
+
+## Guided tour
+
+The app shell exposes `#/tour` in both study modes. The steps use component state and the shell stores the invitation preference in browser local storage. Navigation uses the existing hash route and a bundled reading guide. The invitation can be dismissed in memory if browser storage is unavailable. [Tour experience](experience.md#guided-tour)

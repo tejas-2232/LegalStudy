@@ -287,6 +287,14 @@ test("transfer a browser library, read and verify it on another device, and pres
         .getByRole("region", { name: "Reviewed this week" })
         .getByText("1", { exact: true }),
     ).toBeVisible();
+    await phone.getByRole("link", { name: "Take the tour" }).tap();
+    await expect(
+      phone.getByRole("heading", { name: "Read your study material" }),
+    ).toBeVisible();
+    await phone.getByRole("link", { name: "Skip tour" }).tap();
+    await expect(
+      phone.getByRole("link", { name: "Take the tour" }),
+    ).toHaveCount(0);
     await phone.getByRole("link", { name: /Contracts PDF.*Page 2/ }).tap();
     await expect(phone.getByLabel("Page", { exact: true })).toHaveValue("2");
     await expect(phone.getByText("Position saved")).toBeVisible();

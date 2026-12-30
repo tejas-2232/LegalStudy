@@ -115,3 +115,11 @@ The source verification checked every link and compared the cited provisions wit
 The online library now has a search page for 30 checked excerpts from the Indian Contract Act, 1872. Search by provision number or English keywords and open the cited page of the pinned India Code PDF. The corpus is based on the Act topics in the L104 syllabus and is independent of learner uploads. PostgreSQL 17 tests verify section and clause lookups, search queries, citation metadata and account access. Chromium covers keyboard use at 1440px and touch at 390px, as well as missing setup, malformed citation and empty result handling.
 
 Release requires applying the new SQL migration and checking the hosted feature on the target phone and laptop. The corpus covers selected excerpts only. Any model-backed answers, additional Acts, or use of private study materials require their own approval and verification. [Release and smoke-check steps](contract-act-search.md)
+
+The hosted search was verified after the migration and PR #18 merge. A future coverage pass can include the Act’s agency provisions, such as section 213 on an agent’s duty to render accounts.
+
+## First-use guided tour
+
+Today offers a four-step tour of reading, recording, practice and daily study. Learners can skip it, replay it from Features or finish by opening a bundled study guide. The invitation preference stays in the browser. [Tour design and product examples](experience.md#guided-tour)
+
+Chromium verified keyboard operation and the guide handoff at 1440 CSS pixels, touch and 200% text size at 320 CSS pixels, and replay after an offline reload. The existing online library test now also checks that the tour appears after sign-in and that skipping returns to Today. Live use on a physical phone remains a pilot check.

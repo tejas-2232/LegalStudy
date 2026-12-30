@@ -14,6 +14,7 @@ import { FeaturesTeaser } from "../Features";
 import { cards } from "../flashcards/deck";
 import { guides } from "../library/guides";
 import { AddButton } from "../library/Library";
+import { TourInvite } from "../tour/Tour";
 import { studyProgress } from "./progress";
 import "./today.css";
 
@@ -21,10 +22,12 @@ export function Today({
   data,
   open,
   signInAction,
+  dismissTour,
 }: {
   data: Library;
   open: () => void;
   signInAction?: ReactNode;
+  dismissTour?: () => void;
 }) {
   const online = useOnlineStudy();
   const [now, setNow] = useState(Date.now);
@@ -84,6 +87,8 @@ export function Today({
           />
         </div>
       </section>
+
+      {dismissTour && <TourInvite dismiss={dismissTour} />}
 
       <section className="dailyStudy" aria-label="Daily study">
         <section
